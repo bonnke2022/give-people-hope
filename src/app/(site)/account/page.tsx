@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { SignOutButton } from '@/components/auth/SignOutButton'
+import { ArrowRightIcon } from '@/components/icons/UiIcons'
+import { isAdminEmail } from '@/lib/supabase/env'
 import { getSupabaseServer } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
@@ -31,6 +33,8 @@ export default async function AccountPage({
   const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } }
   if (!data.user) redirect('/login?next=/account')
 
+  const isAdmin = isAdminEmail(data.user.email)
+
   const name =
     typeof data.user.user_metadata?.full_name === 'string'
       ? data.user.user_metadata.full_name
@@ -49,6 +53,19 @@ export default async function AccountPage({
         <p className="mb-6 rounded-xl border border-rule bg-sand/50 px-4 py-3 text-sm text-muted">
           That area is for the review team only.
         </p>
+      )}
+
+      {isAdmin && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-green/20 bg-green-soft/60 px-5 py-4">
+          <div>
+            <p className="font-display text-lg font-semibold text-ink">Review team access</p>
+            <p className="mt-1 text-sm text-muted">Your account is on the admin allowlist.</p>
+          </div>
+          <Link href="/admin" className="btn btn-primary">
+            Open admin panel
+            <ArrowRightIcon />
+          </Link>
+        </div>
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-4">

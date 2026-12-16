@@ -55,11 +55,16 @@ not give a fundraising account anything useful. Use Google, Facebook, or X inste
 | `/login` | anyone | Sign in |
 | `/apply` | signed-in organisers | Application form; saved with your user ID |
 | `/account` | signed-in organisers | Your applications and review status |
-| `/admin` | `ADMIN_EMAILS` only | Review overview |
+| `/admin` | `ADMIN_EMAILS` only | Review dashboard with real statistics and charts |
 | `/admin/applications` | `ADMIN_EMAILS` only | Review queue with status controls |
+| `/admin/individuals` | `ADMIN_EMAILS` only | Signed-up accounts and confirmation status |
+| `/admin/broadcast` | `ADMIN_EMAILS` only | Planned organiser messaging; not connected yet |
+| `/admin/donations` | `ADMIN_EMAILS` only | Planned in-house donation records; not connected yet |
+| `/admin/settings` | `ADMIN_EMAILS` only | Connection/access status without secret values |
 
-Non-admins are redirected away from `/admin`. Signed-out users are redirected to
-`/login?next=...`.
+The admin area has its own responsive sidebar/topbar (hamburger drawer on mobile) and
+does **not** use the site navbar or footer. Non-admins are redirected away from
+`/admin`. Signed-out users are redirected to `/login?next=...`.
 
 ## 5. Test order
 

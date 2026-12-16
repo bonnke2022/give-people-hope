@@ -51,7 +51,7 @@ export function HomeAtmosphere() {
         </div>
 
         <div
-          className="relative mx-auto mt-12 h-[24rem] w-[24rem] [--orbit-radius:8.25rem] sm:h-[32rem] sm:w-[32rem] sm:[--orbit-radius:12rem] lg:h-[40rem] lg:w-[40rem] lg:[--orbit-radius:16rem]"
+          className="relative mx-auto mt-12 aspect-square w-full max-w-[24rem] [--orbit-radius:6.5rem] sm:max-w-[32rem] sm:[--orbit-radius:12rem] lg:max-w-[40rem] lg:[--orbit-radius:16rem]"
           onMouseEnter={() => setHoverPaused(true)}
           onMouseLeave={() => setHoverPaused(false)}
           onFocusCapture={() => setHoverPaused(true)}
@@ -65,7 +65,7 @@ export function HomeAtmosphere() {
             {photos.map((photo, index) => (
               <div
                 key={photo.src}
-                className="absolute left-1/2 top-1/2 h-[4.5rem] w-[4.5rem] sm:h-24 sm:w-24 lg:h-[7.5rem] lg:w-[7.5rem] [transform:translate(-50%,-50%)_rotate(var(--angle))_translateY(calc(var(--orbit-radius)*-1))_rotate(calc(var(--angle)*-1))]"
+                className="absolute left-1/2 top-1/2 h-16 w-16 sm:h-24 sm:w-24 lg:h-[7.5rem] lg:w-[7.5rem] [transform:translate(-50%,-50%)_rotate(var(--angle))_translateY(calc(var(--orbit-radius)*-1))_rotate(calc(var(--angle)*-1))]"
                 style={{ '--angle': `${index * (360 / photos.length)}deg` } as CSSProperties}
               >
                 <div className="orbit-photo relative h-full w-full" style={{ animationPlayState: playState }}>
@@ -73,7 +73,7 @@ export function HomeAtmosphere() {
                     src={photo.src}
                     alt={photo.alt}
                     fill
-                    sizes="(min-width: 1024px) 7.5rem, 4.5rem"
+                    sizes="(min-width: 1024px) 7.5rem, (min-width: 640px) 6rem, 4rem"
                     className="rounded-full border-4 border-paper object-cover shadow-[0_6px_18px_rgba(24,33,28,0.14)]"
                     priority={index === 0}
                   />
@@ -82,7 +82,7 @@ export function HomeAtmosphere() {
             ))}
           </div>
 
-          <div className="absolute left-1/2 top-1/2 z-10 flex h-[9rem] w-[9rem] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-rule bg-paper/95 px-5 text-center shadow-[0_8px_24px_rgba(24,33,28,0.06)] sm:h-48 sm:w-48 lg:h-60 lg:w-60">
+          <div className="absolute left-1/2 top-1/2 z-10 flex h-[8rem] w-[8rem] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-rule bg-paper/95 px-5 text-center shadow-[0_8px_24px_rgba(24,33,28,0.06)] sm:h-48 sm:w-48 lg:h-60 lg:w-60">
             <Mark className="h-9 w-9 sm:h-11 sm:w-11" />
             <p className="mt-3 font-display text-lg font-semibold leading-tight text-ink sm:text-2xl">
               Hope moves.

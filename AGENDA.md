@@ -24,6 +24,8 @@ Goal: make the site feel more human and hopeful without hurting trust.
 
 - [x] **UI icons + route states** — sign-in buttons pair brand SVGs (Google/Facebook/X) with labels; arrow icons on auth/not-found links. `not-found.tsx` and `loading.tsx` are standalone pages with no header/footer; loader uses the logo plus a brand-green progress bar (reduced-motion safe), inspired by cssloader.com. Site pages moved into an `(site)` route group so global shell stays off these two states.
 
+- [x] **Mobile correction pass** — admin sidebar now uses an accessible hamburger drawer below `lg` (focus, Escape, backdrop, route-close), not a horizontal scrolling strip. Fixed the circular atmosphere carousel so it no longer forces horizontal scroll at 320px.
+
 ## Photo/content rules (do not skip)
 
 - Get rights/consent for identifiable people (especially children). Avoid using children’s photos to imply they are beneficiaries unless real, approved, and consented.
@@ -36,7 +38,7 @@ Goal: make the site feel more human and hopeful without hurting trust.
 - [ ] QA rolled design on mobile + desktop (home, browse, campaign, donate, apply, safety).
 - [x] Connect Supabase (`.env.local`, ran `supabase/schema.sql`) and test application save + admin review. Fixed an email-validator bug found in testing; test row cleaned up.
 - [x] Application status updates (new/reviewing/approved/declined) in the admin queue.
-- [x] Supabase Auth: organiser sign-up/login (email + Google/Facebook/X), `/account` user area, separate `/admin` panel with email allowlist. OAuth buttons need providers enabled in Supabase; Instagram not supported. Run `supabase/auth.sql` and set `ADMIN_EMAILS` (see `AUTH_SETUP.md`).
+- [x] Supabase Auth: organiser sign-up/login (email + Google/Facebook/X), `/account` user area, separate `/admin` dashboard shell with its own sidebar/topbar (no site navbar/footer), real overview statistics/charts, and email allowlist. OAuth buttons need providers enabled in Supabase; Instagram not supported. Run `supabase/auth.sql` and set `ADMIN_EMAILS` (see `AUTH_SETUP.md`).
 - [ ] Choose/connect international payment provider (outside Nigeria first; no Nigeria rail yet; no crypto).
 - [ ] Wire real donation records/receipts.
 - [ ] Legal/compliance before live money: terms/privacy, payout/release flow, refunds/chargebacks, KYC/AML, supported countries/currencies.
