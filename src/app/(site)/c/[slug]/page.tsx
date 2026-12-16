@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CampaignView } from '@/components/CampaignView'
 import { PartnerView } from '@/components/PartnerView'
+import { DecorShell } from '@/components/decor/DecorShell'
 import { campaigns, getCampaign } from '@/lib/campaigns'
 
 type Params = { slug: string }
@@ -47,9 +48,13 @@ export default async function CampaignPage({
     notFound()
   }
 
-  return campaign.kind === 'partner' ? (
-    <PartnerView campaign={campaign} />
-  ) : (
-    <CampaignView campaign={campaign} />
+  return (
+    <DecorShell variant="campaign">
+      {campaign.kind === 'partner' ? (
+        <PartnerView campaign={campaign} />
+      ) : (
+        <CampaignView campaign={campaign} />
+      )}
+    </DecorShell>
   )
 }

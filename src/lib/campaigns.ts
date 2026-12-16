@@ -42,6 +42,12 @@ export type Update = {
   body: string
 }
 
+export type ImpactOption = {
+  amount: number
+  label: string
+  note: string
+}
+
 type CampaignBase = {
   slug: string
   title: string
@@ -70,6 +76,7 @@ export type ManagedCampaign = CampaignBase & {
   }
   verifiedOn: string
   breakdown: BreakdownItem[]
+  impact: ImpactOption[]
   updates: Update[]
   /** Demo campaigns are clearly labelled in the UI. Never ship fake numbers unlabelled. */
   demo: boolean
@@ -225,6 +232,28 @@ const managedCampaigns: ManagedCampaign[] = [
       { label: 'Installation and training', amount: 1800, note: 'Two local technicians, tools included' },
       { label: 'Freight and customs', amount: 1000, note: 'Equipment into Plateau State' },
     ],
+    impact: [
+      {
+        amount: 25,
+        label: 'One night of light in the delivery room',
+        note: 'Keeps the lamps and vaccine fridge running through a night outage.',
+      },
+      {
+        amount: 50,
+        label: 'A share of the battery bank',
+        note: 'Moves the clinic closer to power that lasts through the night.',
+      },
+      {
+        amount: 100,
+        label: 'A day of technician training',
+        note: 'Pays for the local team who will keep the system working.',
+      },
+      {
+        amount: 250,
+        label: 'A panel on the roof',
+        note: 'Part of the 12-panel array that powers the clinic by day.',
+      },
+    ],
     updates: [
       {
         date: '9 December 2026',
@@ -277,6 +306,12 @@ const managedCampaigns: ManagedCampaign[] = [
       { label: 'Books (2,000)', amount: 3400, note: 'Chosen with local teachers' },
       { label: 'Lighting and wiring', amount: 1100, note: 'Including reading lamps' },
     ],
+    impact: [
+      { amount: 15, label: "A set of children's books", note: 'Puts new stories back on the empty shelves.' },
+      { amount: 30, label: 'A reading chair and lamp', note: 'Makes a quiet corner a child can actually use.' },
+      { amount: 75, label: 'A shelf of books', note: 'Helps refill the section the fire destroyed.' },
+      { amount: 200, label: 'Part of the new roof', note: 'Keeps the reading room dry through the rains.' },
+    ],
     updates: [
       {
         date: '8 December 2026',
@@ -323,6 +358,12 @@ const managedCampaigns: ManagedCampaign[] = [
       { label: 'Solar pump and panels', amount: 2600, note: 'Daylight pumping, no fuel' },
       { label: 'Tank and concrete apron', amount: 2100, note: '10,000 litres, washable apron' },
       { label: 'Testing and training', amount: 600, note: 'Water quality test and committee training' },
+    ],
+    impact: [
+      { amount: 10, label: 'Safe water for a trader for a week', note: 'Replaces jerrycans filled from an open stream.' },
+      { amount: 25, label: 'A month of clean water for a family', note: 'A free, safe tap at the market.' },
+      { amount: 75, label: 'A share of the solar pump', note: 'Pumps water in daylight with no fuel cost.' },
+      { amount: 200, label: 'Part of the borehole', note: 'Brings the well closer to a reliable yield.' },
     ],
     updates: [
       {
@@ -371,6 +412,12 @@ const managedCampaigns: ManagedCampaign[] = [
       { label: 'Classroom repainting', amount: 900, note: 'Three rooms, low-VOC paint' },
       { label: 'Scaffolding and safety', amount: 600, note: 'Hire and site protection' },
     ],
+    impact: [
+      { amount: 15, label: 'A school day kept dry', note: 'Contributes to keeping a classroom open in the rains.' },
+      { amount: 35, label: 'Guttering for a classroom', note: 'Moves water away from the walls and desks.' },
+      { amount: 75, label: 'Repairs for one classroom', note: 'Part of the work that brings a class back inside.' },
+      { amount: 150, label: 'A section of new roofing', note: 'A lasting fix where the old roof has failed.' },
+    ],
     updates: [
       {
         date: '3 December 2026',
@@ -417,6 +464,12 @@ const managedCampaigns: ManagedCampaign[] = [
       { label: 'Hospital stay (5 nights)', amount: 800, note: 'Ward, nursing and medicines' },
       { label: 'Follow-up visits', amount: 500, note: 'Two appointments and tests' },
       { label: 'Transport and family costs', amount: 300, note: 'Return travel and food' },
+    ],
+    impact: [
+      { amount: 20, label: 'Medicines for a day', note: 'Covers prescribed supplies during recovery.' },
+      { amount: 50, label: 'A night in hospital', note: 'Bed, nursing and monitoring after surgery.' },
+      { amount: 100, label: 'A follow-up visit', note: 'Gets Musa back to the clinic for review.' },
+      { amount: 250, label: 'A share of the operation', note: 'Closes the gap toward the surgery date.' },
     ],
     updates: [
       {

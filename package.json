@@ -9,6 +9,9 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.49.4",
+    "motion": "^15.0.3",
     "next": "15.5.18",
     "react": "19.0.0",
     "react-dom": "19.0.0"

@@ -111,18 +111,18 @@ export function DonationCard({ campaign }: { campaign: ManagedCampaign }) {
       {valid ? (
         <Link
           href={donateHref}
-          className="btn btn-amber mt-4 w-full text-base"
+          className="btn btn-primary mt-4 w-full text-base"
         >
           Donate {formatMoney(amount, campaign.currency)}
         </Link>
       ) : (
-        <button type="button" disabled className="btn btn-amber mt-4 w-full text-base">
+        <button type="button" disabled className="btn btn-primary mt-4 w-full text-base">
           Enter an amount
         </button>
       )}
 
       <p className="mt-3 text-center text-xs leading-relaxed text-muted">
-        Secure checkout · Card, bank transfer, Apple Pay and Google Pay
+        Secure checkout on GivePeopleHope. Card and bank transfer options will show at payment.
       </p>
 
       {campaign.demo ? (
@@ -131,7 +131,7 @@ export function DonationCard({ campaign }: { campaign: ManagedCampaign }) {
         </p>
       ) : (
         <p className="mt-3 text-center text-xs leading-relaxed text-muted">
-          Our fee is paid by the organiser, never taken from your donation.
+          We do not take a percentage from your donation.
         </p>
       )}
     </div>

@@ -15,31 +15,23 @@ const steps = [
 
 export function HomeSteps() {
   return (
-    <section id="how" className="wrap py-12 lg:py-16">
-      <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
-        <div>
-          <p className="eyebrow">How it works</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-ink">
-            Nothing is published unchecked.
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            Verification is the product. The rest is a page that says what it
-            means.
-          </p>
-        </div>
-
-        <ol className="grid gap-6 sm:grid-cols-3">
-          {steps.map((step, index) => (
-            <li key={step.title} className="border-t-2 border-green/20 pt-4">
-              <span className="font-display text-sm font-semibold text-green">
-                0{index + 1}
-              </span>
-              <h3 className="mt-2 text-lg font-semibold text-ink">{step.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
-            </li>
-          ))}
-        </ol>
+    <section id="how" className="wrap py-14 lg:py-20">
+      <div className="max-w-2xl">
+        <p className="eyebrow">How it works</p>
+        <h2 className="mt-4 font-display text-3xl font-medium leading-tight text-ink sm:text-4xl">
+          Simple process. Real checks.
+        </h2>
       </div>
+
+      <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
+        {steps.map((step, index) => (
+          <li key={step.title} className="max-w-sm">
+            <span className="font-display text-sm text-muted">0{index + 1}</span>
+            <h3 className="mt-3 text-lg font-medium text-ink">{step.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{step.body}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }

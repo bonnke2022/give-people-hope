@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { DecorShell } from '@/components/decor/DecorShell'
 import { CheckoutCard } from '@/components/donation/CheckoutCard'
 import { campaignHref, getCampaign } from '@/lib/campaigns'
 
@@ -36,7 +37,8 @@ export default async function DonatePage({
     campaign.kind === 'partner' ? campaign.partner.name : campaign.organiser.name
 
   return (
-    <div className="wrap flex justify-center py-10 lg:py-14">
+    <DecorShell variant="checkout">
+      <div className="wrap flex justify-center py-10 lg:py-14">
       <div className="w-full max-w-lg">
         <Link
           href={campaignHref(campaign.slug)}
@@ -54,7 +56,7 @@ export default async function DonatePage({
         </div>
 
         <p className="mt-6 text-center text-xs leading-relaxed text-muted">
-          Donations are collected here, in one place, and released to the cause.
+          Donations are collected on GivePeopleHope and tracked to this appeal. We do not take a percentage from gifts.
         </p>
         <div className="mt-2 text-center">
           <Link
@@ -65,6 +67,7 @@ export default async function DonatePage({
           </Link>
         </div>
       </div>
-    </div>
+      </div>
+    </DecorShell>
   )
 }

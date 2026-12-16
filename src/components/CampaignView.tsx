@@ -14,9 +14,9 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
   return (
     <>
       {campaign.demo && (
-        <div className="border-b border-rule bg-amber-soft/60">
+        <div className="border-b border-rule bg-sand/70">
           <div className="wrap flex flex-wrap items-center gap-2 py-2.5 text-sm text-ink">
-            <span className="rounded-full bg-ink px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.12em] text-paper">
+            <span className="rounded-full bg-green px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.08em] text-white">
               Sample
             </span>
             <p>
@@ -31,7 +31,7 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-12">
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <span className="inline-flex items-center gap-1.5 font-medium text-green-deep">
+              <span className="inline-flex items-center gap-1.5 font-medium text-green">
                 <span className="h-2 w-2 rounded-full bg-green" aria-hidden="true" />
                 Verified cause
               </span>
@@ -85,24 +85,24 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
         </figure>
       </div>
 
-      <section aria-label="How donations work" className="mt-10 border-y border-rule bg-sand/50">
+      <section aria-label="How donations work" className="mt-10 border-y border-rule bg-sand/40">
         <div className="wrap grid gap-6 py-7 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
               title: 'Checked by a person',
-              body: 'Identity, bank account and budget are reviewed before publishing.',
+              body: 'Identity, documents and budget are reviewed before publishing.',
             },
             {
-              title: 'Money goes direct',
-              body: 'Donations settle in the cause’s own account, never ours.',
+              title: 'Collected on this platform',
+              body: 'Donations are made here and tracked to this appeal in one place.',
             },
             {
               title: 'No cut of donations',
-              body: 'The organiser pays us. Nothing is added to your gift.',
+              body: 'We do not take a percentage from gifts. The amount given is the amount recorded.',
             },
             {
               title: 'A receipt every time',
-              body: 'Emailed by the payment provider the moment your gift is made.',
+              body: 'A receipt is emailed after your gift is made.',
             },
           ].map((item) => (
             <div key={item.title}>
@@ -151,8 +151,7 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
                 The organiser publishes a line-by-line budget before the page
-                goes live. Our fee is paid by the organiser and is never added
-                to your donation.
+                goes live. We do not take a percentage from donations.
               </p>
 
               <ul className="mt-6 space-y-5">
@@ -192,10 +191,10 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
               <h2 id="accountability-heading" className="eyebrow">
                 Who is accountable
               </h2>
-              <div className="mt-4 rounded-2xl border border-rule bg-white p-5">
+              <div className="mt-4 rounded-2xl border border-rule bg-sand p-5">
                 <div className="flex items-start gap-4">
                   <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-soft font-display text-lg font-semibold text-green-deep"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sand/70 font-display text-lg font-semibold text-green"
                     aria-hidden="true"
                   >
                     {campaign.organiser.name
@@ -275,11 +274,11 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
                   {
                     step: '3',
                     title: 'Go live',
-                    body: 'We build the page with you. Donations settle in your account and you post updates.',
+                    body: 'We build the page with you. Donations are collected here and you post updates.',
                   },
                 ].map((item) => (
-                  <li key={item.step} className="rounded-2xl border border-rule bg-white p-5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green-soft font-display text-sm font-semibold text-green-deep">
+                  <li key={item.step} className="rounded-2xl border border-rule bg-sand p-5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sand/70 font-display text-sm font-semibold text-green">
                       {item.step}
                     </span>
                     <h3 className="mt-3 text-lg font-semibold text-ink">{item.title}</h3>
@@ -306,11 +305,11 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
                   },
                   {
                     q: 'Where does my money actually go?',
-                    a: 'To the cause’s payment provider, then into the cause’s own bank account. We never hold, route or pay out donations.',
+                    a: 'Your donation is collected on GivePeopleHope and recorded against this appeal. We do not take a percentage from gifts.',
                   },
                   {
                     q: 'Do you take a percentage?',
-                    a: 'No. The organiser pays a setup fee and a monthly hosting fee. Nothing is deducted from your donation by us.',
+                    a: 'No. Nothing is deducted from your donation by us.',
                   },
                   {
                     q: 'What if the goal is not reached?',
@@ -318,11 +317,11 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
                   },
                   {
                     q: 'Can I give from outside the country?',
-                    a: 'Yes, where the cause’s payment provider accepts international cards and wallets. The checkout shows the supported methods before you pay.',
+                    a: 'Yes. We are set up for donors outside Nigeria. Available payment methods will be shown clearly at checkout.',
                   },
                   {
                     q: 'Will I get a receipt?',
-                    a: 'Yes — by email from the payment provider immediately after payment. Whether a gift is tax-deductible depends on the cause’s own registration.',
+                    a: 'Yes - a receipt is emailed after payment. Whether a gift is tax-deductible depends on the cause and your local rules.',
                   },
                 ].map((item) => (
                   <details key={item.q} className="group py-4">
@@ -401,9 +400,9 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href={donateHref} className="btn btn-amber">
-              Donate
-            </Link>
+            <Link href={donateHref} className="btn btn-primary">
+                Give to this appeal
+              </Link>
             <Link
               href="/browse"
               className="btn border border-paper/25 bg-transparent text-paper hover:border-paper/60"

@@ -15,8 +15,7 @@ export function SiteFooter() {
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper/70">
-              {site.tagline} Every cause is checked by a person before it goes
-              live, and the money settles in the cause’s own account.
+              {site.tagline} Every cause is checked by a person before it goes live.
             </p>
           </div>
 
@@ -72,10 +71,7 @@ export function SiteFooter() {
 
         <div className="mt-12 border-t border-paper/15 pt-6">
           <p className="max-w-3xl text-xs leading-relaxed text-paper/60">
-            {site.name} builds and hosts fundraising pages. Donations are
-            processed by each cause’s own payment provider and settle directly
-            into that cause’s account. We never hold, route or pay out donor
-            money, and we do not take a percentage of donations.
+            {site.name} builds and hosts fundraising pages. Donations are collected on this platform and tracked to each appeal. We do not take a percentage of donations.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-paper/70">
             <p>© {new Date().getFullYear()} {site.name}</p>

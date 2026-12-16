@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { ApplyForm } from '@/components/apply/ApplyForm'
+import { DecorShell } from '@/components/decor/DecorShell'
+import { getSupabaseServer } from '@/lib/supabase/server'
 import { site } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -13,7 +17,7 @@ export const metadata: Metadata = {
 const required = [
   'A named person or organisation who will be accountable for the money.',
   'A government ID for the person signing, and a registration document if the cause is an organisation.',
-  'A bank account in the name of the cause — not a personal account borrowed for the occasion.',
+  'A verifiable way to confirm the cause and who is accountable for it.',
   'A simple budget with quotes or invoices for the main items.',
   'Photos you have the right to use, and consent from anyone identifiable in them.',
   'Someone who will post an update when something changes, including if the plan fails.',
@@ -21,10 +25,10 @@ const required = [
 
 const notAccepted = [
   'Crypto wallets or payouts of any kind.',
-  'Causes where we cannot verify a bank account in the cause’s name.',
+  'Causes where we cannot verify the organiser or the cause.',
   'Anonymous appeals with no accountable person.',
   'Political campaign funds or party financing.',
-  'Anything that routes money to a third party we cannot check.',
+  'Anything that routes donations outside GivePeopleHope.',
 ]
 
 const steps = [
@@ -42,9 +46,13 @@ const steps = [
   },
 ]
 
-export default function ApplyPage() {
+export default async function ApplyPage() {
+  const supabase = await getSupabaseServer()
+  const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } }
+  if (!data.user) redirect('/login?next=/apply')
+
   return (
-    <>
+    <DecorShell variant="apply">
       <section className="border-b border-rule bg-sand/40">
         <div className="wrap py-12 lg:py-16">
           <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-14">
@@ -92,6 +100,9 @@ export default function ApplyPage() {
 
       <div className="wrap grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16 lg:py-16">
         <div>
+          <div id="apply-form" className="scroll-mt-24">
+            <ApplyForm />
+          </div>
           <section aria-labelledby="process-heading">
             <h2 id="process-heading" className="font-display text-3xl font-semibold text-ink">
               How it works
@@ -164,8 +175,7 @@ export default function ApplyPage() {
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
               A one-off setup fee and a monthly hosting fee, agreed before we
               build anything. No percentage of donations, no per-donation
-              charge from us. Payment processing fees are set by your provider
-              and are yours, not the donor’s.
+              charge from us.
             </p>
           </section>
         </div>
@@ -201,6 +211,6 @@ export default function ApplyPage() {
           </div>
         </aside>
       </div>
-    </>
+    </DecorShell>
   )
 }

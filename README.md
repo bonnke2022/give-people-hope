@@ -1,26 +1,35 @@
 # Give People Hope
 
-A fundraising page builder. One cause, one page. Donations are collected here on
-GivePeopleHope, recorded against the appeal, and released to the cause. We never
-take a percentage of a gift; our revenue is a fee paid by the organiser.
+A fundraising page builder. One cause, one page. Donations are collected on
+GivePeopleHope, recorded against the appeal, and released to the verified cause.
+We never take a percentage of a gift; our revenue is a fee paid by the organiser.
 
 Working name. Domain decision is still open.
 
 ## Current state
 
-**Template with demo content. No database, no payment provider, no accounts.**
+**Design rolled across pages. No database, no live payment provider, no accounts.**
 
 - Platform home, campaign template, browse directory, application page, trust &
   safety page and the full checkout form are built and mobile-first.
+- Current visual direction: warm paper + logo green, clear "open record" layout.
 - The checkout form validates amount, donor name, receipt email, anonymous giving,
   a public message and an optional platform tip, and shows a live total and a
   review step. Submit stops honestly at "payment is not connected".
 - All invented campaigns are marked `demo: true` in `src/lib/campaigns.ts`, which
-  renders the "Demo" badge. Do not remove the flag on invented numbers.
+  renders the "Sample/Demo" label. Do not remove the flag on invented numbers.
 - Verification and application processing are manual processes described in the
   UI, not automated features.
 - Photography lives in `public/images/` with a rules file and credit register.
   Read `public/images/CREDITS.md` before adding a file.
+
+## Key product decisions (current)
+
+- Donations collected in-house on GivePeopleHope (no outgoing outside checkout).
+- Donors outside Nigeria first; **no Nigeria donations yet**.
+- No percentage taken from donations.
+- No crypto.
+- Real checkout UX exists, but payment provider is not connected.
 
 ## Run it
 
@@ -39,72 +48,54 @@ npm run start
 ```
 
 **Stop the dev server before `npm run build`.** Both write to `.next`, and running
-them together produces fake errors like `Cannot find module for page: /_document`.
-Verify during development with the dev server, not with a build.
+them together can produce fake errors. Verify during development with `npm run type-check`
+and the dev server.
 
 ## Stack
 
 - Next.js 15 (App Router) + React 19 + TypeScript
 - Tailwind v4, tokens in `src/app/globals.css`
 - Fraunces (display) + Inter (UI) via `next/font`
-- No runtime dependencies beyond React/Next
+- No runtime dependencies beyond React/Next (plus motion)
 
 ## Layout
 
 ```
 src/
   app/
-    page.tsx                    platform home (hero, featured, all causes, how it works)
-    c/[slug]/page.tsx           campaign template (every campaign has one address)
-    c/[slug]/donate/page.tsx    checkout — thin wrapper, form lives in components
+    page.tsx                    platform home
+    c/[slug]/page.tsx           campaign template
+    c/[slug]/donate/page.tsx    checkout wrapper
     browse/page.tsx             directory
-    apply/page.tsx              organiser application and requirements
-    safety/page.tsx             trust & safety policy
-    opengraph-image.tsx         WhatsApp/social preview card
-  components/
-    home/                       platform home sections
-    campaign/                   campaign media slot (photo or illustration)
-    donation/                   checkout card, amount picker, donor details, form
-    art/                        illustrated fallback scenes
-    layout, campaign views, cards, donation card, header, footer
-  lib/
-    campaigns.ts                demo campaign data + helpers
-    money.ts                    formatting and progress maths
-    site.ts                     name, URL, contact mailboxes (single source)
+    apply/page.tsx              application
+    safety/page.tsx             trust & safety
+  components/                   small focused UI components
+  lib/                          campaign/site/money helpers
+public/images/                  illustrative photos + CREDITS.md
 ```
 
-## Decisions already made
+## Supabase keys (current app)
 
-- **Payment route B — merchant of record first.** A provider such as Donorbox or
-  Givebutter runs the checkout and handles global cards, receipts and compliance.
-  Migrate to a foreign entity + Stripe Connect only when volume pays for it.
-- **Curated launch.** Fundraisers apply, a person verifies, then the page is
-  published. No open self-serve publishing in v1.
-- **NGN is not the limit.** The page template is currency-aware; the provider
-  decides which methods and currencies are available per cause.
-- **No crypto.** No wallets, no token, no payouts.
-- **No cut of donations.** Setup fee + monthly hosting, paid by the organiser.
+See `SUPABASE_KEYS.md` for the key map and `AUTH_SETUP.md` for sign-up/login, OAuth providers, and admin allowlist setup. The app now uses Supabase Auth in the browser plus server-only writes.
 
-## Before this can take real money
+1. Run `supabase/schema.sql` in the Supabase SQL editor.
+2. Put these in `.env.local` (never commit it):
+   - `NEXT_PUBLIC_SUPABASE_URL` = your project URL
+   - `SUPABASE_SECRET_KEY` = the new `sb_secret_...` key
+   - `ADMIN_REVIEW_TOKEN` = your own local admin token
+3. Restart the dev server after changing `.env.local`.
 
-1. Pick the processor (Donorbox vs Givebutter) and confirm their hosted-checkout
-   embed and fee model. Replace the disabled button in
-   `src/app/c/[slug]/donate/page.tsx` with the real checkout.
-2. Replace the placeholder mailboxes in `src/lib/site.ts` and register the domain.
-3. Add a database for campaigns and applications (Supabase is the current
-   default), plus auth for organisers.
-4. Build the admin verification queue: application → documents → approval.
-5. Set `NEXT_PUBLIC_SITE_URL` to the real deployed URL so canonicals and the
-   WhatsApp preview are correct.
-6. Deploy on infrastructure you control (Vercel), with a build check before every
-   push.
+Key names:
+- New `sb_publishable_...` = public/anon replacement. Safe in browser, now used for auth sessions.
+- New `sb_secret_...` = service-role replacement. Server only. Use this now.
+- Legacy `anon` / `service_role` still work. Legacy names are accepted by the app as fallbacks.
 
-## Not built yet
+If a secret key was ever put in a `NEXT_PUBLIC_*` variable, remove it and rotate that key in Supabase.
+Never paste keys into chat, code, URLs, or docs.
 
-- Fundraiser accounts and dashboards
-- Application form persistence (currently a mailto)
-- Admin verification queue
-- Real campaign photography (the current artwork is a brand illustration)
-- Analytics and conversion tracking
-- Multiple languages / currencies beyond the template's currency switch
-"# give-people-hope" 
+## Next
+
+1. Run `supabase/auth.sql` and set `ADMIN_EMAILS`; enable Email/Google/Facebook/X providers in Supabase (see `AUTH_SETUP.md`).
+2. User visual QA on http://localhost:3001, especially the SVG-heavy sign-up/login pages and mobile.
+3. Connect international payment provider (test keys in `.env.local`) and wire real receipts/records.
+4. Legal/compliance pass (terms/privacy/refunds/payout policy) before live money.

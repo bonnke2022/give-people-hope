@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { BrowseList } from '@/components/BrowseList'
+import { DecorShell } from '@/components/decor/DecorShell'
 
 export const metadata: Metadata = {
   title: 'Browse causes',
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function BrowsePage() {
   return (
-    <>
+    <DecorShell variant="browse">
       <section className="border-b border-rule bg-sand/40">
         <div className="wrap py-12 lg:py-16">
           <p className="eyebrow">Browse</p>
@@ -51,6 +52,6 @@ export default function BrowsePage() {
       <div className="wrap py-10 lg:py-14">
         <BrowseList />
       </div>
-    </>
+    </DecorShell>
   )
 }

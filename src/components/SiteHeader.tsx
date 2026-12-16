@@ -4,7 +4,7 @@ import { Mark } from './Mark'
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-rule bg-paper/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-rule/80 bg-paper/80 backdrop-blur-md">
       <div className="wrap flex h-[4.5rem] items-center justify-between gap-4">
         <Link
           href="/"
@@ -12,7 +12,7 @@ export function SiteHeader() {
           aria-label="Give People Hope — home"
         >
           <Mark className="h-9 w-9 shrink-0" />
-          <span className="hidden font-display text-[1.0625rem] font-semibold leading-none tracking-tight text-ink min-[380px]:inline">
+          <span className="hidden font-display text-[1.0625rem] font-medium tracking-tight text-ink min-[380px]:inline">
             Give People Hope
           </span>
         </Link>

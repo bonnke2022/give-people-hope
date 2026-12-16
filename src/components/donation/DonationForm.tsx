@@ -166,7 +166,7 @@ export function DonationForm({ slug, currency, causeName, defaultAmount }: Props
           </div>
         </div>
 
-        <button type="button" onClick={submit} className="btn btn-amber w-full text-base">
+        <button type="button" onClick={submit} className="btn btn-primary w-full text-base">
           Donate {formatMoney(total, currency)}
         </button>
 
@@ -176,7 +176,7 @@ export function DonationForm({ slug, currency, causeName, defaultAmount }: Props
         </p>
 
         <ul className="space-y-2 border-t border-rule pt-4 text-xs leading-relaxed text-muted">
-          <li>We never see or store your card details.</li>
+          <li>Your payment details are handled securely at checkout.</li>
           <li>Nothing is deducted from your gift. No percentage, no fee.</li>
           <li>Your receipt is emailed by GivePeopleHope.</li>
         </ul>

@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          background: '#fbf7f0',
+          background: '#faf8f4',
           padding: '64px 72px',
           position: 'relative',
           overflow: 'hidden',
@@ -29,7 +29,7 @@ export default function OpengraphImage() {
             width: 520,
             height: 520,
             borderRadius: 520,
-            background: '#f0b24c',
+            background: '#d7e6dc',
             opacity: 0.55,
             display: 'flex',
           }}
@@ -68,7 +68,7 @@ export default function OpengraphImage() {
                 width: 48,
                 height: 4,
                 borderRadius: 4,
-                background: '#fbf7f0',
+                background: '#faf8f4',
                 display: 'flex',
               }}
             />
@@ -77,7 +77,7 @@ export default function OpengraphImage() {
             style={{
               fontSize: 34,
               fontWeight: 600,
-              color: '#12211b',
+              color: '#18211c',
               letterSpacing: -0.5,
               display: 'flex',
             }}
@@ -104,13 +104,13 @@ export default function OpengraphImage() {
               display: 'flex',
             }}
           >
-            Fundraising that shows where the money goes.
+            Fundraising people can trust.
           </div>
           <div
             style={{
               fontSize: 30,
               lineHeight: 1.35,
-              color: '#4b5d55',
+              color: '#5b6761',
               display: 'flex',
             }}
           >
@@ -136,7 +136,7 @@ export default function OpengraphImage() {
               display: 'flex',
             }}
           >
-            givepeoplehope.org
+            GivePeopleHope
           </div>
         </div>
       </div>

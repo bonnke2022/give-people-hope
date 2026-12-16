@@ -1,24 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #fbf7f0;
-  --color-sand: #f2ebdf;
-  --color-ink: #12211b;
-  --color-muted: #4b5d55;
-  --color-green: #0e5a3a;
-  --color-green-deep: #093d27;
-  --color-green-soft: #e4efe8;
-  --color-amber: #c97a1a;
-  --color-amber-soft: #f7e3c4;
-  --color-rule: #e4dac8;
-  --color-danger: #a3341f;
+  /* Hybrid: Raise structure + Kindsight warmth + GivePeopleHope logo green */
+  --color-paper: #faf8f4;        /* warm paper */
+  --color-sand: #f3eee7;         /* linen/sand */
+  --color-ink: #18211c;          /* warm near-black */
+  --color-muted: #5b6761;        /* soft graphite */
+  --color-green: #0e5a3a;        /* GivePeopleHope logo green */
+  --color-green-deep: #0a452d;
+  --color-green-soft: #e9f1ec;
+  --color-amber: #0e5a3a;        /* one-action system, brand-aligned */
+  --color-amber-soft: #f3eee7;
+  --color-rule: #e3ddd2;         /* warm hairline */
+  --color-danger: #b45555;
+  --color-mist: #cfc7ba;
 }
 
-/*
- * `inline` matters: these reference the next/font variables, which live on
- * <body>. Without it Tailwind emits them on :root, where --font-inter and
- * --font-fraunces do not exist yet, and the whole stack computes as invalid.
- */
 @theme inline {
   --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -44,12 +41,9 @@
   }
 
   body {
-    background:
-      radial-gradient(1100px 480px at 50% -12%, #fff4e0 0%, rgb(255 244 224 / 0) 70%),
-      var(--color-paper);
-    background-repeat: no-repeat;
+    background: var(--color-paper);
     color: var(--color-ink);
-    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -94,20 +88,18 @@
   }
 
   .eyebrow {
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-green);
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--color-muted);
   }
 
   .card {
-    background: #fffdf9;
+    background: #fffdfb;
     border: 1px solid var(--color-rule);
-    border-radius: 1.5rem;
-    box-shadow:
-      0 1px 2px 0 rgb(18 33 27 / 0.04),
-      0 18px 40px -34px rgb(18 33 27 / 0.38);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(24, 33, 28, 0.04);
   }
 
   .btn {
@@ -115,11 +107,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 999px;
-    padding: 0.8125rem 1.375rem;
-    font-size: 0.9375rem;
+    border-radius: 12px;
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.2;
     text-decoration: none;
     transition:
       background-color 160ms ease,
@@ -139,19 +131,19 @@
   }
 
   .btn-primary:hover {
-    background: var(--color-green-deep);
-    border-color: var(--color-green-deep);
+    background: #14704a;
+    border-color: #14704a;
   }
 
   .btn-amber {
-    background: var(--color-amber);
-    color: #12211b;
-    border: 1px solid var(--color-amber);
+    background: var(--color-green);
+    color: #ffffff;
+    border: 1px solid var(--color-green);
   }
 
   .btn-amber:hover {
-    background: #b56a12;
-    border-color: #b56a12;
+    background: #14704a;
+    border-color: #14704a;
   }
 
   .btn-ghost {
@@ -161,8 +153,8 @@
   }
 
   .btn-ghost:hover {
-    border-color: var(--color-green);
-    color: var(--color-green);
+    background: #f6f2eb;
+    border-color: #cfc7ba;
   }
 
   .btn:disabled {
@@ -236,5 +228,54 @@
   .rule {
     border: 0;
     border-top: 1px solid var(--color-rule);
+  }
+}
+
+
+/* Circular atmosphere carousel: slow, calm, and stopped for reduced motion. */
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbit-counterspin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+.orbit-ring {
+  animation: orbit-spin 90s linear infinite;
+}
+
+.orbit-photo {
+  animation: orbit-counterspin 90s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring,
+  .orbit-photo {
+    animation: none !important;
+  }
+}
+
+
+/* Standalone route loader: calm progress bar in brand colours. */
+.hope-loader {
+  width: 160px;
+  height: 18px;
+  -webkit-mask: radial-gradient(circle closest-side, #000 94%, #0000) left / 20% 100%;
+  mask: radial-gradient(circle closest-side, #000 94%, #0000) left / 20% 100%;
+  background: linear-gradient(var(--color-green) 0 0) left / 0% 100% no-repeat var(--color-green-soft);
+  animation: hope-progress 2s infinite steps(6);
+}
+
+@keyframes hope-progress {
+  100% { background-size: 120% 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hope-loader {
+    animation: none;
+    background-size: 100% 100%;
   }
 }

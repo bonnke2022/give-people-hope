@@ -30,10 +30,10 @@ function PartnerCard({ campaign }: { campaign: PartnerCampaign }) {
             sizes="(min-width: 1024px) 33vw, 100vw"
             className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          <span className="absolute left-4 top-4 rounded-full bg-paper/90 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-green-deep backdrop-blur">
+          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink backdrop-blur">
             {campaign.category}
           </span>
-          <span className="absolute right-4 top-4 rounded-full bg-green-deep/85 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-paper backdrop-blur">
+          <span className="absolute right-4 top-4 rounded-full bg-green px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur">
             Partner
           </span>
         </div>
@@ -46,11 +46,11 @@ function PartnerCard({ campaign }: { campaign: PartnerCampaign }) {
           </p>
 
           <div className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4">
-            <p className="text-sm font-semibold text-green-deep">
+            <p className="text-sm font-semibold text-green">
               Partner appeal
             </p>
-            <p className="text-sm font-semibold text-green group-hover:underline">
-              Donate direct →
+            <p className="text-sm font-medium text-green group-hover:underline">
+              Give to this appeal →
             </p>
           </div>
         </div>
@@ -74,11 +74,11 @@ function ManagedCard({ campaign }: { campaign: ManagedCampaign }) {
             sizes="(min-width: 1024px) 33vw, 100vw"
             className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          <span className="absolute left-4 top-4 rounded-full bg-paper/90 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-green-deep backdrop-blur">
+          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink backdrop-blur">
             {campaign.category}
           </span>
           {campaign.demo && (
-            <span className="absolute right-4 top-4 rounded-full bg-ink/75 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-paper backdrop-blur">
+            <span className="absolute right-4 top-4 rounded-full bg-green px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink backdrop-blur">
               Sample
             </span>
           )}

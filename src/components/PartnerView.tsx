@@ -11,7 +11,7 @@ const faq = [
   },
   {
     q: 'Where does my money actually go?',
-    a: 'To the Gaza work described on this page. Donations are collected here, recorded against this appeal, and released to PCRF. No third-party checkout is involved.',
+    a: 'To the Gaza work described on this page. Donations are collected on GivePeopleHope and recorded against this appeal.',
   },
   {
     q: 'Do you take a cut?',
@@ -27,7 +27,7 @@ const faq = [
   },
   {
     q: 'How do you choose causes?',
-    a: 'Registered or independently verifiable organisations with public accounts, a clear budget, and a direct way to donate. We never take a percentage.',
+    a: 'Registered or independently verifiable organisations with public accounts and a clear budget. We never take a percentage from gifts.',
   },
 ]
 
@@ -56,11 +56,10 @@ function PartnerDonateCard({ campaign }: { campaign: PartnerCampaign }) {
         Support {p.name}’s Gaza appeal
       </p>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Donations are collected here, on GivePeopleHope. Nothing is passed to a
-        third-party checkout.
+        Donations are collected here, on GivePeopleHope. Donations are collected on GivePeopleHope.
       </p>
 
-      <Link href={`/c/${campaign.slug}/donate`} className="btn btn-amber mt-5 w-full text-base">
+      <Link href={`/c/${campaign.slug}/donate`} className="btn btn-primary mt-5 w-full text-base">
         Donate to this appeal
       </Link>
 
@@ -71,11 +70,11 @@ function PartnerDonateCard({ campaign }: { campaign: PartnerCampaign }) {
       <div className="mt-4 space-y-2 border-t border-rule pt-4 text-xs leading-relaxed text-muted">
         <p className="flex gap-2">
           <Check />
-          Collected in-house. Money never leaves this platform.
+          Collected on GivePeopleHope and tracked to this appeal.
         </p>
         <p className="flex gap-2">
           <Check />
-          Receipt emailed by GivePeopleHope.
+          A receipt is emailed after your gift.
         </p>
         <p className="flex gap-2">
           <Check />
@@ -376,8 +375,8 @@ export function PartnerView({ campaign }: { campaign: PartnerCampaign }) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href={`/c/${campaign.slug}/donate`} className="btn btn-amber">
-              Donate to this appeal
+            <Link href={`/c/${campaign.slug}/donate`} className="btn btn-primary">
+              Give to this appeal
             </Link>
             <Link
               href="/browse"
