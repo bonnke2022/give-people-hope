@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbf7f0;
+  --color-sand: #f2ebdf;
+  --color-ink: #12211b;
+  --color-muted: #4b5d55;
+  --color-green: #0e5a3a;
+  --color-green-deep: #093d27;
+  --color-green-soft: #e4efe8;
+  --color-amber: #c97a1a;
+  --color-amber-soft: #f7e3c4;
+  --color-rule: #e4dac8;
+  --color-danger: #a3341f;
+}
+
+/*
+ * `inline` matters: these reference the next/font variables, which live on
+ * <body>. Without it Tailwind emits them on :root, where --font-inter and
+ * --font-fraunces do not exist yet, and the whole stack computes as invalid.
+ */
+@theme inline {
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background:
+      radial-gradient(1100px 480px at 50% -12%, #fff4e0 0%, rgb(255 244 224 / 0) 70%),
+      var(--color-paper);
+    background-repeat: no-repeat;
+    color: var(--color-ink);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-amber-soft);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 74rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-green);
+  }
+
+  .card {
+    background: #fffdf9;
+    border: 1px solid var(--color-rule);
+    border-radius: 1.5rem;
+    box-shadow:
+      0 1px 2px 0 rgb(18 33 27 / 0.04),
+      0 18px 40px -34px rgb(18 33 27 / 0.38);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.8125rem 1.375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background: var(--color-green);
+    color: #fff;
+    border: 1px solid var(--color-green);
+  }
+
+  .btn-primary:hover {
+    background: var(--color-green-deep);
+    border-color: var(--color-green-deep);
+  }
+
+  .btn-amber {
+    background: var(--color-amber);
+    color: #12211b;
+    border: 1px solid var(--color-amber);
+  }
+
+  .btn-amber:hover {
+    background: #b56a12;
+    border-color: #b56a12;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+    border: 1px solid var(--color-rule);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--color-green);
+    color: var(--color-green);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-rule);
+    background: #fff;
+    padding: 0.4375rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    text-decoration: none;
+    transition:
+      border-color 150ms ease,
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .chip:hover {
+    border-color: var(--color-green);
+    color: var(--color-green);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--color-green);
+    border-color: var(--color-green);
+    color: #fff;
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.75rem;
+    background: #fff;
+    padding: 0.75rem 0.875rem;
+    font-size: 1rem;
+    color: var(--color-ink);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .field::placeholder {
+    color: #8a978f;
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-green);
+    box-shadow: 0 0 0 3px rgb(14 90 58 / 0.14);
+  }
+
+  .prose-story p {
+    margin-block: 0 1.15em;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: #22332c;
+  }
+
+  .prose-story p:last-child {
+    margin-bottom: 0;
+  }
+
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+}
