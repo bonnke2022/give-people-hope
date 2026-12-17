@@ -33,6 +33,18 @@ Goal: make the site feel more human and hopeful without hurting trust.
 - Optimize with `next/image`, proper sizes, lazy loading.
 - Write meaningful alt text; decorative SVGs get `aria-hidden="true"`.
 
+## Fundraiser application flow (one step at a time)
+
+Decision recorded in `FUNDRAISER_FLOW.md`: global product, built from Nigeria; donors outside Nigeria first; no Nigeria donation rail yet; no crypto. Login/signup stays light (account owner only). Fundraiser creation is a separate staged application behind login; donors never need accounts.
+
+- [x] **Step 1 — record the flow**. Added `FUNDRAISER_FLOW.md` with the agreed review-gated model, account rule, staged application fields, admin review packet, and statuses.
+- [x] **Site header hamburger** — added a menu button to the normal site navbar with site links plus account info/links (My account, Admin panel if allowed, sign in/signup when signed out, sign out when signed in). Outside-click, Escape, and route-change close; verified no console errors.
+- [x] **Step 2 — data shape planned**. Added `supabase/applications_v2.sql` (NOT RUN): additive columns for staged drafts, organiser/cause/proof/payout-intent, admin checklist/notes, status history, and asset metadata. Keeps old statuses so current UI still works. No raw bank/ID/card data. Documented in `FUNDRAISER_FLOW.md`.
+- [ ] **Run Step 2 SQL when ready** — you review/run `supabase/applications_v2.sql` in Supabase; do not run it blindly. I have not touched your database.
+- [ ] **Step 3 — staged organiser application**. After the SQL is applied, rebuild `/apply` into a saved, multi-step fundraiser application (not signup). Keep it behind login; keep components small.
+- [ ] **Step 4 — admin review packet**. Upgrade admin application view from form dump to review checklist/notes/status history.
+- [ ] **Step 5 — photo/proof uploads**. Add consented image/document handling only after storage rules are decided.
+
 ## Backend/product next (from current plan)
 
 - [ ] QA rolled design on mobile + desktop (home, browse, campaign, donate, apply, safety).

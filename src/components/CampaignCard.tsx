@@ -78,7 +78,7 @@ function ManagedCard({ campaign }: { campaign: ManagedCampaign }) {
             {campaign.category}
           </span>
           {campaign.demo && (
-            <span className="absolute right-4 top-4 rounded-full bg-green px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink backdrop-blur">
+            <span className="absolute right-4 top-4 rounded-full bg-green px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur">
               Sample
             </span>
           )}
