@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { featured } from '@/lib/campaigns'
 import { getSupabaseServer } from '@/lib/supabase/server'
 import { isAdminEmail } from '@/lib/supabase/env'
+import { AccountAvatar } from './auth/AccountAvatar'
 import { Mark } from './Mark'
 import { SiteMenu } from './SiteMenu'
 
@@ -9,6 +10,10 @@ export async function SiteHeader() {
   const supabase = await getSupabaseServer()
   const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } }
   const email = data.user?.email ?? null
+  const name =
+    typeof data.user?.user_metadata?.full_name === 'string'
+      ? data.user.user_metadata.full_name
+      : null
   const isAdmin = isAdminEmail(email)
 
   return (
@@ -37,16 +42,27 @@ export async function SiteHeader() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-3">
-          <Link href="/browse" className="text-sm font-medium text-muted hover:text-green lg:hidden">
-            Browse
-          </Link>
-          <Link
-            href="/apply"
-            className="btn btn-ghost hidden px-4 py-2.5 text-sm sm:inline-flex"
-          >
-            Start a fundraiser
-          </Link>
+        <div className="flex items-center gap-2">
+          {email ? (
+            <>
+              <AccountAvatar name={name} email={email} />
+              {isAdmin ? (
+                <Link
+                  href="/admin"
+                  className="hidden text-sm font-medium text-muted hover:text-green lg:inline"
+                >
+                  Admin
+                </Link>
+              ) : null}
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden text-sm font-medium text-muted hover:text-green lg:inline"
+            >
+              Sign in
+            </Link>
+          )}
           <Link
             href={`/c/${featured.slug}/donate`}
             className="btn btn-primary px-4 py-2.5 text-sm"

@@ -8,7 +8,6 @@ export default function Loading() {
         Give People Hope
       </p>
       <div className="hope-loader mt-7" role="progressbar" aria-label="Loading" />
-      <p className="mt-5 text-sm font-medium text-muted">Loading…</p>
     </div>
   )
 }

@@ -42,8 +42,8 @@ export default async function AdminPage() {
         />
         <StatCard
           label="Needs review"
-          value={metrics.statuses.new}
-          note="Waiting for first look"
+          value={metrics.needsReview}
+          note="New, submitted or needs info"
           accent="gold"
         />
         <StatCard

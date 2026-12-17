@@ -1,6 +1,6 @@
 -- GivePeopleHope — fundraiser application v2 (data shape only)
 --
--- STATUS: NOT RUN. Review before pasting into the Supabase SQL editor.
+-- STATUS: APPLIED. You ran this in the Supabase SQL editor successfully.
 --
 -- Purpose:
 --   Extend the existing applications table for staged organiser applications,
@@ -187,7 +187,7 @@ create index if not exists applications_submitted_at_idx
 -- ---------------------------------------------------------------------------
 -- Notes for later code steps
 -- ---------------------------------------------------------------------------
--- Step 3 will save `draft_data` as the organiser moves through stages, then
--- normalise key fields on final submit.
+-- Step 3 saves `draft_data` as the organiser moves through stages, then
+-- normalises key fields on final submit.
 -- Step 4 will show checklist fields, notes, and review events in admin.
 -- Step 5 will add storage/upload rules and connect application_assets.

@@ -1,180 +1,231 @@
-"use client"
+'use client'
 
-import { useState } from 'react'
+import Link from 'next/link'
+import { useEffect, useState, type FormEvent } from 'react'
+import { StageCause } from './StageCause'
+import { StageImages } from './StageImages'
+import { StagePayout } from './StagePayout'
+import { StageProof } from './StageProof'
+import { StageReview } from './StageReview'
+import { StageWho } from './StageWho'
+import { initialDraft, stages, type ApplicationDraft, type Errors } from './types'
+import { validateAll, validateStage } from './validation'
 
-type FormState = {
-  fullName: string
-  email: string
-  organisation: string
-  country: string
-  causeTitle: string
-  causeSummary: string
-  targetAmountUsd: string
-  websiteOrSocial: string
-  payoutNotes: string
-  consent: boolean
-  company: string
-}
-
-const initial: FormState = {
-  fullName: '',
-  email: '',
-  organisation: '',
-  country: '',
-  causeTitle: '',
-  causeSummary: '',
-  targetAmountUsd: '',
-  websiteOrSocial: '',
-  payoutNotes: '',
-  consent: false,
-  company: '',
-}
+type Status = 'loading' | 'idle' | 'saving' | 'saved' | 'submitting' | 'submitted' | 'error'
 
 export function ApplyForm() {
-  const [form, setForm] = useState<FormState>(initial)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle')
+  const [draft, setDraft] = useState<ApplicationDraft>(initialDraft)
+  const [stage, setStage] = useState(0)
+  const [errors, setErrors] = useState<Errors>({})
+  const [status, setStatus] = useState<Status>('loading')
   const [message, setMessage] = useState('')
+  const [restored, setRestored] = useState(false)
 
-  function set<K extends keyof FormState>(key: K, value: FormState[K]) {
-    setForm((f) => ({ ...f, [key]: value }))
-    setErrors((e) => {
-      if (!e[key]) return e
-      const next = { ...e }
+  useEffect(() => {
+    let active = true
+    fetch('/api/applications')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!active) return
+        if (data?.draft) {
+          setDraft({ ...initialDraft, ...data.draft })
+          setRestored(true)
+        }
+        setStatus('idle')
+      })
+      .catch(() => {
+        if (!active) return
+        setStatus('idle')
+        setMessage('Could not load a saved draft. You can still continue.')
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  function set<K extends keyof ApplicationDraft>(key: K, value: ApplicationDraft[K]) {
+    setDraft((current) => ({ ...current, [key]: value }))
+    setErrors((current) => {
+      if (!current[key]) return current
+      const next = { ...current }
       delete next[key]
       return next
     })
   }
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setStatus('submitting')
-    setMessage('')
+  function goTo(index: number) {
+    setStage(index)
     setErrors({})
+    setMessage('')
+  }
+
+  async function save(mode: 'draft' | 'submit') {
+    setStatus(mode === 'draft' ? 'saving' : 'submitting')
+    setMessage('')
     try {
-      const res = await fetch('/api/applications', {
+      const response = await fetch('/api/applications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...draft, mode }),
       })
-      const data = (await res.json().catch(() => ({}))) as { error?: string; errors?: Record<string, string> }
-      if (!res.ok) {
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
         setStatus('error')
-        setErrors(data.errors ?? {})
-        setMessage(data.error ?? 'Something went wrong. Please try again.')
+        setMessage(data.error || 'Could not save. Please try again.')
+        if (data.errors) setErrors(data.errors)
         return
       }
-      setStatus('sent')
-      setForm(initial)
+      if (mode === 'submit') {
+        setStatus('submitted')
+      } else {
+        setStatus('saved')
+        setMessage('Draft saved. You can leave and come back to it.')
+      }
     } catch {
       setStatus('error')
-      setMessage('Network error. Please check your connection and try again.')
+      setMessage('Network error. Please try again.')
     }
   }
 
-  if (status === 'sent') {
+  function continueToNext() {
+    const found = validateStage(draft, stage)
+    if (Object.keys(found).length > 0) {
+      setErrors(found)
+      setMessage('Please fix the highlighted fields before continuing.')
+      return
+    }
+    goTo(Math.min(stage + 1, stages.length - 1))
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (stage < stages.length - 1) {
+      continueToNext()
+      return
+    }
+    const found = validateAll(draft)
+    if (found) {
+      setStage(found.stage)
+      setErrors(found.errors)
+      setMessage('Please check the highlighted stage before submitting.')
+      return
+    }
+    setErrors({})
+    void save('submit')
+  }
+
+  if (status === 'loading') {
     return (
-      <div className="card p-6">
-        <p className="eyebrow">Application received</p>
-        <h2 className="mt-3 font-display text-2xl font-semibold text-ink">Thank you — we’ll review this personally.</h2>
-        <p className="mt-3 text-sm leading-relaxed text-muted">
-          A real person reviews every application. If it looks like a fit, we’ll email you for the next step
-          (documents and a short call). We don’t publish anything without verification.
-        </p>
-        <button type="button" className="btn btn-ghost mt-6" onClick={() => setStatus('idle')}>
-          Send another application
-        </button>
+      <div className="card p-6" aria-live="polite">
+        <p className="text-sm text-muted">Loading your application…</p>
       </div>
     )
   }
 
-  const field = 'mt-1 w-full rounded-xl border border-rule bg-paper px-3.5 py-3 text-sm text-ink outline-none transition focus:border-green/40 focus:ring-2 focus:ring-green/10'
-  const label = 'text-sm font-medium text-ink'
-  const hint = 'mt-1 text-xs leading-relaxed text-muted'
+  if (status === 'submitted') {
+    return (
+      <div className="card p-8">
+        <p className="eyebrow">Application received</p>
+        <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Thank you.</h2>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+          Your application is now in the review queue. Nothing is published yet and no
+          donations can be made. We will contact you if we need documents or more detail.
+        </p>
+        <Link href="/account" className="btn btn-primary mt-6">
+          Track your application
+        </Link>
+      </div>
+    )
+  }
+
+  const busy = status === 'saving' || status === 'submitting'
 
   return (
-    <form onSubmit={onSubmit} className="card p-6 sm:p-7" noValidate>
-      <p className="eyebrow">Application</p>
-      <h2 className="mt-3 font-display text-2xl font-semibold text-ink">Apply to start a fundraiser</h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted">
-        Takes a few minutes. We review applications manually and only publish verified causes.
-      </p>
+    <form onSubmit={onSubmit} className="card p-5 sm:p-8" noValidate>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="eyebrow">Application · step {stage + 1} of {stages.length}</p>
+        <p className="text-xs text-muted">Saved privately. Nothing is public until approved.</p>
+      </div>
 
-      <div className="mt-6 grid gap-4">
-        <div className="hidden" aria-hidden="true">
-          <label>Company <input tabIndex={-1} autoComplete="off" value={form.company} onChange={(e) => set('company', e.target.value)} /></label>
-        </div>
+      <ol aria-label="Application steps" className="mt-4 flex gap-2 overflow-x-auto pb-2">
+        {stages.map((label, index) => (
+          <li key={label} className="shrink-0">
+            <button
+              type="button"
+              onClick={() => goTo(index)}
+              aria-current={index === stage ? 'step' : undefined}
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                index === stage
+                  ? 'border-green bg-green text-white'
+                  : 'border-rule bg-paper text-muted hover:text-green'
+              }`}
+            >
+              <span aria-hidden="true">{index + 1}</span>
+              {label}
+            </button>
+          </li>
+        ))}
+      </ol>
 
-        <div>
-          <label className={label} htmlFor="fullName">Full name *</label>
-          <input id="fullName" className={field} value={form.fullName} onChange={(e) => set('fullName', e.target.value)} autoComplete="name" required />
-          {errors.fullName && <p className="mt-1 text-xs text-danger">{errors.fullName}</p>}
-        </div>
+      {restored ? (
+        <p className="mt-4 rounded-xl bg-green-soft/50 px-4 py-3 text-xs text-green-deep">
+          We restored your saved draft.
+        </p>
+      ) : null}
 
-        <div>
-          <label className={label} htmlFor="email">Email address *</label>
-          <input id="email" type="email" className={field} value={form.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" required />
-          <p className={hint}>We’ll use this to follow up. No spam.</p>
-          {errors.email && <p className="mt-1 text-xs text-danger">{errors.email}</p>}
-        </div>
+      <div className="mt-8">
+        {stage === 0 ? <StageWho draft={draft} set={set} errors={errors} /> : null}
+        {stage === 1 ? <StageCause draft={draft} set={set} errors={errors} /> : null}
+        {stage === 2 ? <StageProof draft={draft} set={set} errors={errors} /> : null}
+        {stage === 3 ? <StageImages draft={draft} set={set} errors={errors} /> : null}
+        {stage === 4 ? <StagePayout draft={draft} set={set} errors={errors} /> : null}
+        {stage === 5 ? (
+          <StageReview draft={draft} set={set} errors={errors} onEdit={goTo} />
+        ) : null}
+      </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={label} htmlFor="organisation">Organisation (optional)</label>
-            <input id="organisation" className={field} value={form.organisation} onChange={(e) => set('organisation', e.target.value)} autoComplete="organization" />
-          </div>
-          <div>
-            <label className={label} htmlFor="country">Country *</label>
-            <input id="country" className={field} value={form.country} onChange={(e) => set('country', e.target.value)} autoComplete="country-name" required />
-            {errors.country && <p className="mt-1 text-xs text-danger">{errors.country}</p>}
-          </div>
-        </div>
+      <div className="sr-only" aria-hidden="true">
+        <label htmlFor="apply-company">Leave this blank</label>
+        <input
+          id="apply-company"
+          name="company"
+          tabIndex={-1}
+          autoComplete="off"
+          value={draft.company}
+          onChange={(event) => set('company', event.target.value)}
+        />
+      </div>
 
-        <div>
-          <label className={label} htmlFor="causeTitle">Cause title *</label>
-          <input id="causeTitle" className={field} value={form.causeTitle} onChange={(e) => set('causeTitle', e.target.value)} placeholder="e.g. Clean water for ..." required />
-          {errors.causeTitle && <p className="mt-1 text-xs text-danger">{errors.causeTitle}</p>}
-        </div>
+      {message ? (
+        <p className="mt-6 text-sm text-muted" aria-live="polite">{message}</p>
+      ) : null}
 
-        <div>
-          <label className={label} htmlFor="causeSummary">What is the money for? *</label>
-          <textarea id="causeSummary" className={field + ' min-h-32 resize-y'} value={form.causeSummary} onChange={(e) => set('causeSummary', e.target.value)} placeholder="Who it helps, what the funds will buy, and how you’ll report back." required />
-          {errors.causeSummary && <p className="mt-1 text-xs text-danger">{errors.causeSummary}</p>}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={label} htmlFor="targetAmountUsd">Target amount (USD, optional)</label>
-            <input id="targetAmountUsd" inputMode="numeric" className={field} value={form.targetAmountUsd} onChange={(e) => set('targetAmountUsd', e.target.value.replace(/[^0-9]/g, ''))} placeholder="5000" />
-            {errors.targetAmountUsd && <p className="mt-1 text-xs text-danger">{errors.targetAmountUsd}</p>}
-          </div>
-          <div>
-            <label className={label} htmlFor="websiteOrSocial">Website or social link (optional)</label>
-            <input id="websiteOrSocial" className={field} value={form.websiteOrSocial} onChange={(e) => set('websiteOrSocial', e.target.value)} placeholder="https://..." />
-          </div>
-        </div>
-
-        <div>
-          <label className={label} htmlFor="payoutNotes">Anything we should know about verification/payout? (optional)</label>
-          <textarea id="payoutNotes" className={field + ' min-h-20 resize-y'} value={form.payoutNotes} onChange={(e) => set('payoutNotes', e.target.value)} placeholder="Who is accountable, documents you have, where the cause operates." />
-        </div>
-
-        <label className="flex items-start gap-3 text-sm leading-relaxed text-muted">
-          <input type="checkbox" className="mt-1 h-4 w-4 rounded border-rule text-green focus:ring-green/20" checked={form.consent} onChange={(e) => set('consent', e.target.checked)} />
-          <span>I confirm this information is accurate and I understand GivePeopleHope only publishes verified causes. *</span>
-        </label>
-        {errors.consent && <p className="-mt-2 text-xs text-danger">{errors.consent}</p>}
-
-        {status === 'error' && message && (
-          <div className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">{message}</div>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
-            {status === 'submitting' ? 'Sending…' : 'Submit application'}
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-rule pt-6">
+        {stage > 0 ? (
+          <button
+            type="button"
+            onClick={() => goTo(stage - 1)}
+            disabled={busy}
+            className="btn btn-ghost px-4 py-2.5 text-sm"
+          >
+            Back
           </button>
-          <p className="text-xs text-muted">No payment. No commitment. Manual review.</p>
-        </div>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => void save('draft')}
+          disabled={busy}
+          className="btn btn-ghost px-4 py-2.5 text-sm"
+        >
+          {status === 'saving' ? 'Saving…' : 'Save draft'}
+        </button>
+        <button type="submit" disabled={busy} className="btn btn-primary px-5 py-2.5 text-sm">
+          {status === 'submitting'
+            ? 'Sending…'
+            : stage === stages.length - 1
+              ? 'Submit for review'
+              : 'Continue'}
+        </button>
       </div>
     </form>
   )

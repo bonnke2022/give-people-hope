@@ -1,9 +1,7 @@
 import type { Metadata } from 'next'
-import {
-  ApplicationStatusControl,
-  type ApplicationStatus,
-} from '@/components/admin/ApplicationStatusControl'
+import { ApplicationStatusControl } from '@/components/admin/ApplicationStatusControl'
 import { AdminEmpty } from '@/components/admin/AdminEmpty'
+import type { ApplicationStatus } from '@/lib/applications/status'
 import { requireAdmin } from '@/lib/admin/guard'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 

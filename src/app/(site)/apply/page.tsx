@@ -5,7 +5,6 @@ import { redirect } from 'next/navigation'
 import { ApplyForm } from '@/components/apply/ApplyForm'
 import { DecorShell } from '@/components/decor/DecorShell'
 import { getSupabaseServer } from '@/lib/supabase/server'
-import { site } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Start a fundraiser',
@@ -66,14 +65,9 @@ export default async function ApplyPage() {
                 are collected and tracked here — we never take a percentage.
               </p>
               <div className="mt-6">
-                <a
-                  href={`mailto:${site.applyEmail}?subject=${encodeURIComponent(
-                    'Fundraiser application'
-                  )}`}
-                  className="btn btn-primary"
-                >
-                  Request an application
-                </a>
+                <Link href="#apply-form" className="btn btn-primary">
+                  Start your application
+                </Link>
               </div>
               <p className="mt-3 text-xs text-muted">
                 Demo build — applications are not being processed yet. The process

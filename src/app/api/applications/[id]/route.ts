@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server'
+import { applicationStatuses } from '@/lib/applications/status'
 import { isAdminEmail } from '@/lib/supabase/env'
 import { getSupabaseAdmin, getSupabaseServer } from '@/lib/supabase/server'
-
-type Status = 'new' | 'reviewing' | 'approved' | 'declined'
-
-const statuses: Status[] = ['new', 'reviewing', 'approved', 'declined']
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export async function PATCH(
@@ -35,7 +32,10 @@ export async function PATCH(
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
   }
 
-  if (typeof body.status !== 'string' || !statuses.includes(body.status as Status)) {
+  if (
+    typeof body.status !== 'string' ||
+    !applicationStatuses.includes(body.status as (typeof applicationStatuses)[number])
+  ) {
     return NextResponse.json({ error: 'Invalid status.' }, { status: 400 })
   }
 
@@ -46,7 +46,10 @@ export async function PATCH(
 
   const { error } = await supabase
     .from('applications')
-    .update({ status: body.status as Status })
+    .update({
+      status: body.status,
+      status_changed_at: new Date().toISOString(),
+    })
     .eq('id', id)
 
   if (error) {

@@ -1,6 +1,6 @@
 # GivePeopleHope fundraiser flow (v1 working plan)
 
-Status: **planning doc only**. No schema/payment changes made from this doc yet.
+Status: **working plan**. The v2 schema has been applied; the staged organiser application is built. Admin review packet and payments are not built yet.
 Last decided: 2026-12-17.
 
 ## Core decision
@@ -19,7 +19,7 @@ Accounts are for **fundraiser organisers**, not donors.
 
 Signup stays light (who owns the account): name, email, password/social sign-in. Fundraiser details do **not** go in signup.
 
-## Application stages (build target)
+## Application stages (built)
 
 1. **Who is this for?** Individual / someone else / organisation-community; organiser identity/contact; country/city; relationship to beneficiary.
 2. **The cause.** Category, title, short summary, full story, what funds will pay for, target amount + currency, deadline/urgency.
@@ -28,9 +28,9 @@ Signup stays light (who owns the account): name, email, password/social sign-in.
 5. **Payout intent.** Who receives funds, country/currency, individual/organisation. **No raw bank account numbers stored in our app DB.** Actual payout/KYC happens later through the payment provider's secure flow.
 6. **Review and submit.** Preview, truth/rights/review agreements, submit.
 
-## Data shape (proposed, not yet applied)
+## Data shape (applied)
 
-Migration plan is written at `supabase/applications_v2.sql`. It is additive only and has **not been run**. It keeps the current simple application form/status UI working while adding:
+The migration lives at `supabase/applications_v2.sql` and has been run in Supabase. It is additive only. It keeps the simple application form/status UI working while adding:
 
 - `draft_data` JSON for staged saves.
 - Organiser/relationship, cause, proof/consent, and payout-intent fields.

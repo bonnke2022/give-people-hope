@@ -30,12 +30,12 @@ const palette = {
 }
 
 const home: Shape[] = [
-  { name: 'heart', className: 'left-[-1.5rem] top-[6%] h-32 w-32 sm:h-52 sm:w-52 lg:h-64 lg:w-64', color: palette.rose, opacity: 0.5, rotate: -12 },
-  { name: 'sparkle', className: 'right-[-1.25rem] top-[2%] h-28 w-28 sm:h-48 sm:w-48 lg:h-60 lg:w-60', color: palette.gold, opacity: 0.5, rotate: 8 },
+  { name: 'heart', className: 'left-0 top-[6%] h-32 w-32 sm:left-[-1.5rem] sm:h-52 sm:w-52 lg:h-64 lg:w-64', color: palette.rose, opacity: 0.5, rotate: -12 },
+  { name: 'sparkle', className: 'right-0 top-[2%] h-28 w-28 sm:right-[-1.25rem] sm:h-48 sm:w-48 lg:h-60 lg:w-60', color: palette.gold, opacity: 0.5, rotate: 8 },
   { name: 'sun', className: 'right-[6%] top-[36%] h-24 w-24 sm:h-40 sm:w-40 lg:h-52 lg:w-52', color: palette.clay, opacity: 0.42, rotate: 0 },
-  { name: 'leaf', className: 'left-[-0.5%] bottom-[5%] h-28 w-28 sm:h-44 sm:w-44 lg:h-60 lg:w-60', color: palette.green, opacity: 0.42, rotate: -24 },
+  { name: 'leaf', className: 'left-0 bottom-[5%] h-28 w-28 sm:left-[-0.5%] sm:h-44 sm:w-44 lg:h-60 lg:w-60', color: palette.green, opacity: 0.42, rotate: -24 },
   { name: 'flower', className: 'right-[1%] bottom-[0%] h-28 w-28 sm:h-44 sm:w-44 lg:h-56 lg:w-56', color: palette.lilac, opacity: 0.46, rotate: 14 },
-  { name: 'star', className: 'left-[30%] top-[-2rem] h-24 w-24 sm:h-36 sm:w-36 lg:h-48 lg:w-48', color: palette.blue, opacity: 0.42, rotate: 12 },
+  { name: 'star', className: 'left-[30%] top-0 h-24 w-24 sm:top-[-2rem] sm:h-36 sm:w-36 lg:h-48 lg:w-48', color: palette.blue, opacity: 0.42, rotate: 12 },
   { name: 'sparkle', className: 'left-[43%] top-[9%] h-12 w-12 sm:h-16 sm:w-16', color: palette.gold, opacity: 0.24, rotate: -8 },
   { name: 'heart', className: 'right-[33%] top-[26%] h-10 w-10 sm:h-14 sm:w-14', color: palette.rose, opacity: 0.2, rotate: 12 },
 ]

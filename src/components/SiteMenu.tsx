@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { SignOutButton } from './auth/SignOutButton'
+import { Mark } from './Mark'
 import { CloseIcon, MenuIcon } from './admin/AdminIcons'
 
 type Props = {
@@ -11,7 +13,7 @@ type Props = {
   isAdmin: boolean
 }
 
-const links = [
+const siteLinks = [
   { href: '/browse', label: 'Browse causes' },
   { href: '/#how', label: 'How it works' },
   { href: '/safety', label: 'Trust & safety' },
@@ -21,8 +23,8 @@ const links = [
 export function SiteMenu({ email, isAdmin }: Props) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setOpen(false)
@@ -31,106 +33,162 @@ export function SiteMenu({ email, isAdmin }: Props) {
   useEffect(() => {
     if (!open) return
 
-    function onPointerDown(event: PointerEvent) {
-      const target = event.target as Node
-      if (wrapRef.current && !wrapRef.current.contains(target)) setOpen(false)
-    }
+    closeRef.current?.focus()
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setOpen(false)
-        buttonRef.current?.focus()
+        triggerRef.current?.focus()
       }
     }
 
-    document.addEventListener('pointerdown', onPointerDown)
+    function onResize() {
+      if (window.innerWidth >= 1024) setOpen(false)
+    }
+
     document.addEventListener('keydown', onKeyDown)
+    window.addEventListener('resize', onResize)
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', onResize)
     }
   }, [open])
 
+  function close() {
+    setOpen(false)
+    triggerRef.current?.focus()
+  }
+
   return (
-    <div ref={wrapRef} className="relative">
+    <>
       <button
-        ref={buttonRef}
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-label={open ? 'Close menu' : 'Open menu'}
+        onClick={() => setOpen(true)}
+        aria-label="Open menu"
         aria-expanded={open}
-        aria-controls="site-menu-panel"
-        className="rounded-xl border border-rule bg-white/70 p-2 text-ink transition hover:text-green"
+        aria-controls="site-menu-sheet"
+        className="rounded-xl border border-rule bg-white/70 p-2 text-ink transition hover:text-green lg:hidden"
       >
-        {open ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
+        <MenuIcon className="h-4 w-4" />
       </button>
 
-      {open && (
-        <div
-          id="site-menu-panel"
-          className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-rule bg-paper p-2 shadow-[0_18px_50px_rgba(24,33,28,0.12)]"
-        >
-          <nav aria-label="Site menu" className="flex flex-col">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-green-soft/40 hover:text-green-deep"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+      {open && typeof document !== 'undefined' ? createPortal(
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={close}
+            className="absolute inset-0 h-full w-full bg-ink/45 backdrop-blur-sm"
+          />
 
-          <div className="my-2 border-t border-rule" />
-
-          {email ? (
-            <div className="px-3 py-2">
-              <p className="eyebrow">Signed in as</p>
-              <p className="mt-1 break-all text-sm font-medium text-ink">{email}</p>
-              <div className="mt-3 flex flex-col gap-1">
-                <Link
-                  href="/account"
-                  onClick={() => setOpen(false)}
-                  className="rounded-xl px-2 py-2 text-sm font-semibold text-green-deep transition hover:bg-green-soft/40"
-                >
-                  My account
-                </Link>
-                {isAdmin && (
-                  <Link
-                    href="/admin"
-                    onClick={() => setOpen(false)}
-                    className="rounded-xl px-2 py-2 text-sm font-semibold text-green-deep transition hover:bg-green-soft/40"
-                  >
-                    Admin panel
-                  </Link>
-                )}
-                <SignOutButton
-                  redirectTo="/"
-                  className="rounded-xl px-2 py-2 text-left text-sm font-semibold text-muted transition hover:bg-green-soft/40 hover:text-green-deep"
-                />
+          <aside
+            id="site-menu-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            className="absolute right-0 top-0 flex h-full w-[78vw] flex-col bg-paper shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-5">
+              <div className="flex items-center gap-2.5">
+                <Mark className="h-9 w-9 shrink-0" />
+                <div>
+                  <p className="font-display text-base font-semibold leading-tight text-ink">
+                    Give People Hope
+                  </p>
+                  <p className="text-xs text-muted">Menu</p>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-1 px-1 pb-1">
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-2 py-2 text-sm font-semibold text-green-deep transition hover:bg-green-soft/40"
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={close}
+                aria-label="Close menu"
+                className="rounded-xl p-2 text-muted transition hover:bg-green-soft/50 hover:text-green-deep"
               >
-                Sign in
-              </Link>
-              <Link
-                href="/signup"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-2 py-2 text-sm font-semibold text-green-deep transition hover:bg-green-soft/40"
-              >
-                Create account
-              </Link>
+                <CloseIcon className="h-5 w-5" />
+              </button>
             </div>
-          )}
-        </div>
-      )}
-    </div>
+
+            <nav aria-label="Site menu" className="flex-1 overflow-y-auto px-3 py-5">
+              {email ? (
+                <div className="mx-2 mb-5 rounded-xl border border-rule bg-sand/60 px-4 py-3">
+                  <p className="eyebrow">Signed in as</p>
+                  <p className="mt-1 break-all text-sm font-medium text-ink">{email}</p>
+                </div>
+              ) : null}
+
+              <p className="eyebrow px-2">Explore</p>
+              <div className="mt-2 flex flex-col">
+                {siteLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={close}
+                    className="rounded-xl px-3 py-3 text-base font-medium text-ink transition hover:bg-green-soft/50 hover:text-green-deep"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="my-5 border-t border-rule" />
+
+              <p className="eyebrow px-2">Your account</p>
+              <div className="mt-2 flex flex-col">
+                {email ? (
+                  <>
+                    <Link
+                      href="/account"
+                      onClick={close}
+                      className="rounded-xl px-3 py-3 text-base font-semibold text-green-deep transition hover:bg-green-soft/50"
+                    >
+                      My account
+                    </Link>
+                    {isAdmin ? (
+                      <Link
+                        href="/admin"
+                        onClick={close}
+                        className="rounded-xl px-3 py-3 text-base font-semibold text-green-deep transition hover:bg-green-soft/50"
+                      >
+                        Admin panel
+                      </Link>
+                    ) : null}
+                    <SignOutButton
+                      redirectTo="/"
+                      className="rounded-xl px-3 py-3 text-left text-base font-semibold text-muted transition hover:bg-green-soft/50 hover:text-green-deep"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={close}
+                      className="rounded-xl px-3 py-3 text-base font-semibold text-green-deep transition hover:bg-green-soft/50"
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      href="/signup"
+                      onClick={close}
+                      className="rounded-xl px-3 py-3 text-base font-semibold text-green-deep transition hover:bg-green-soft/50"
+                    >
+                      Create account
+                    </Link>
+                  </>
+                )}
+              </div>
+            </nav>
+
+            <div className="border-t border-rule px-5 py-4">
+              <p className="text-xs leading-relaxed text-muted">
+                Demo build — content is illustrative.
+              </p>
+            </div>
+          </aside>
+        </div>,
+        document.body
+      ) : null}
+    </>
   )
 }

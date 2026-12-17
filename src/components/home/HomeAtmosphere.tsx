@@ -51,7 +51,7 @@ export function HomeAtmosphere() {
         </div>
 
         <div
-          className="relative mx-auto mt-12 aspect-square w-full max-w-[24rem] [--orbit-radius:6.5rem] sm:max-w-[32rem] sm:[--orbit-radius:12rem] lg:max-w-[40rem] lg:[--orbit-radius:16rem]"
+          className="relative mx-auto mt-12 aspect-square w-full max-w-[24rem] overflow-hidden [--orbit-radius:5.75rem] min-[360px]:[--orbit-radius:6.5rem] sm:max-w-[32rem] sm:[--orbit-radius:12rem] lg:max-w-[40rem] lg:[--orbit-radius:16rem]"
           onMouseEnter={() => setHoverPaused(true)}
           onMouseLeave={() => setHoverPaused(false)}
           onFocusCapture={() => setHoverPaused(true)}

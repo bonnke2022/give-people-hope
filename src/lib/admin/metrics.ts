@@ -1,6 +1,7 @@
+import { applicationStatuses, needsReviewStatuses, type ApplicationStatus } from '@/lib/applications/status'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 
-export type ApplicationStatus = 'new' | 'reviewing' | 'approved' | 'declined'
+export type { ApplicationStatus } from '@/lib/applications/status'
 
 export type WeekDay = {
   key: string
@@ -10,12 +11,11 @@ export type WeekDay = {
 
 export type AdminMetrics = {
   totalApplications: number
+  needsReview: number
   statuses: Record<ApplicationStatus, number>
   weekly: WeekDay[]
   users: number
 }
-
-const statuses: ApplicationStatus[] = ['new', 'reviewing', 'approved', 'declined']
 
 function dayKey(date: Date) {
   const year = date.getFullYear()
@@ -41,20 +41,18 @@ function emptyWeek(): WeekDay[] {
 
 /** Real counts only. No demo numbers are generated here. */
 export async function getAdminMetrics(): Promise<AdminMetrics> {
-  const counts: Record<ApplicationStatus, number> = {
-    new: 0,
-    reviewing: 0,
-    approved: 0,
-    declined: 0,
-  }
+  const counts = Object.fromEntries(
+    applicationStatuses.map((status) => [status, 0]),
+  ) as Record<ApplicationStatus, number>
   const weekly = emptyWeek()
   const weekIndex = new Map(weekly.map((day, index) => [day.key, index]))
   let users = 0
   let totalApplications = 0
+  let needsReview = 0
 
   const supabase = getSupabaseAdmin()
   if (!supabase) {
-    return { totalApplications, statuses: counts, weekly, users }
+    return { totalApplications, needsReview, statuses: counts, weekly, users }
   }
 
   const { data: applications } = await supabase
@@ -64,7 +62,8 @@ export async function getAdminMetrics(): Promise<AdminMetrics> {
 
   for (const row of applications ?? []) {
     const status = row.status as ApplicationStatus
-    if (statuses.includes(status)) counts[status] += 1
+    if (applicationStatuses.includes(status)) counts[status] += 1
+    if (needsReviewStatuses.includes(status)) needsReview += 1
     totalApplications += 1
 
     if (row.created_at) {
@@ -86,5 +85,5 @@ export async function getAdminMetrics(): Promise<AdminMetrics> {
       : userData.users.length
     : 0
 
-  return { totalApplications, statuses: counts, weekly, users }
+  return { totalApplications, needsReview, statuses: counts, weekly, users }
 }

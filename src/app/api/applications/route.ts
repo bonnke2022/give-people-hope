@@ -1,81 +1,118 @@
 import { NextResponse } from 'next/server'
 import { getSupabaseAdmin, getSupabaseServer } from '@/lib/supabase/server'
+import {
+  initialDraft,
+  type ApplicationDraft,
+} from '@/components/apply/types'
+import { validateAll } from '@/components/apply/validation'
 
-type Body = {
-  fullName?: string
-  email?: string
-  organisation?: string
-  country?: string
-  causeTitle?: string
-  causeSummary?: string
-  targetAmountUsd?: string
-  websiteOrSocial?: string
-  payoutNotes?: string
-  consent?: boolean
-  company?: string // honeypot
-}
+type Mode = 'draft' | 'submit'
 
-function clean(value: unknown, max: number) {
+function text(value: unknown, max: number) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
-function isEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)
+function bool(value: unknown) {
+  return value === true
 }
 
-export async function POST(request: Request) {
-  let body: Body
-  try {
-    body = (await request.json()) as Body
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
+function cleanDraft(body: Record<string, unknown>): ApplicationDraft {
+  const draft = { ...initialDraft }
+  for (const key of Object.keys(draft) as Array<keyof ApplicationDraft>) {
+    const value = body[key]
+    if (typeof draft[key] === 'boolean') {
+      ;(draft[key] as boolean) = bool(value)
+    } else {
+      ;(draft[key] as string) = text(value, key === 'fullStory' || key === 'proofLinks' || key === 'imageNotes' || key === 'payoutNotes' ? 8000 : 500)
+    }
   }
+  draft.targetCurrency = draft.targetCurrency.toUpperCase().slice(0, 3) || 'USD'
+  draft.payoutCurrency = draft.payoutCurrency.toUpperCase().slice(0, 3) || 'USD'
+  draft.company = text(body.company, 40)
+  return draft
+}
 
-  // Honeypot: bots often fill hidden fields. Pretend success.
-  if (clean(body.company, 40)) {
-    return NextResponse.json({ ok: true })
-  }
+function toDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const date = new Date(`${value}T00:00:00Z`)
+  return Number.isNaN(date.getTime()) ? null : value
+}
 
-  const fullName = clean(body.fullName, 120)
-  const email = clean(body.email, 200).toLowerCase()
-  const organisation = clean(body.organisation, 160)
-  const country = clean(body.country, 120)
-  const causeTitle = clean(body.causeTitle, 140)
-  const causeSummary = clean(body.causeSummary, 3000)
-  const targetAmountUsdRaw = clean(body.targetAmountUsd, 20)
-  const websiteOrSocial = clean(body.websiteOrSocial, 300)
-  const payoutNotes = clean(body.payoutNotes, 1000)
-  const consent = body.consent === true
-
-  const errors: Record<string, string> = {}
-  if (fullName.length < 2) errors.fullName = 'Enter your full name.'
-  if (!isEmail(email)) errors.email = 'Enter a valid email address.'
-  if (country.length < 2) errors.country = 'Enter your country.'
-  if (causeTitle.length < 4) errors.causeTitle = 'Enter a cause title.'
-  if (causeSummary.length < 40) errors.causeSummary = 'Please add a bit more detail (at least 40 characters).'
-  if (!consent) errors.consent = 'Please confirm this information is accurate.'
-
-  const targetAmountUsd = targetAmountUsdRaw ? Number(targetAmountUsdRaw) : null
-  if (targetAmountUsdRaw && (!Number.isFinite(targetAmountUsd) || (targetAmountUsd as number) < 1)) {
-    errors.targetAmountUsd = 'Enter a valid amount.'
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return NextResponse.json({ error: 'Please fix the highlighted fields.', errors }, { status: 400 })
-  }
-
+export async function GET() {
   const auth = await getSupabaseServer()
   if (!auth) {
-    return NextResponse.json(
-      { error: 'Sign-in is not connected yet.' },
-      { status: 503 },
-    )
+    return NextResponse.json({ error: 'Sign-in is not connected yet.' }, { status: 503 })
   }
   const {
     data: { user },
   } = await auth.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: 'Sign in to send an application.' }, { status: 401 })
+    return NextResponse.json({ error: 'Sign in to continue.' }, { status: 401 })
+  }
+
+  const supabase = getSupabaseAdmin()
+  if (!supabase) {
+    return NextResponse.json({ error: 'Applications are not connected yet.' }, { status: 503 })
+  }
+
+  const { data } = await supabase
+    .from('applications')
+    .select('id, status, draft_data, cause_title, full_name, email')
+    .eq('user_id', user.id)
+    .eq('status', 'draft')
+    .order('updated_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  return NextResponse.json({
+    draft: data?.draft_data && typeof data.draft_data === 'object' ? data.draft_data : null,
+    id: data?.id ?? null,
+    status: data?.status ?? null,
+  })
+}
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>
+  try {
+    body = (await request.json()) as Record<string, unknown>
+  } catch {
+    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
+  }
+
+  // Honeypot: pretend success for bots that fill the hidden field.
+  if (text(body.company, 40)) {
+    return NextResponse.json({ ok: true })
+  }
+
+  const mode: Mode = body.mode === 'submit' ? 'submit' : 'draft'
+  const draft = cleanDraft(body)
+
+  if (mode === 'submit') {
+    const invalid = validateAll(draft)
+    if (invalid) {
+      return NextResponse.json(
+        {
+          error: 'Please check the highlighted stage before submitting.',
+          stage: invalid.stage,
+          errors: invalid.errors,
+        },
+        { status: 400 },
+      )
+    }
+  }
+
+  const auth = await getSupabaseServer()
+  if (!auth) {
+    return NextResponse.json({ error: 'Sign-in is not connected yet.' }, { status: 503 })
+  }
+  const {
+    data: { user },
+  } = await auth.auth.getUser()
+  if (!user) {
+    return NextResponse.json(
+      { error: mode === 'submit' ? 'Sign in to send an application.' : 'Sign in to save a draft.' },
+      { status: 401 },
+    )
   }
 
   const supabase = getSupabaseAdmin()
@@ -86,22 +123,82 @@ export async function POST(request: Request) {
     )
   }
 
-  const { error } = await supabase.from('applications').insert({
-    user_id: user.id,
-    full_name: fullName,
-    email,
-    organisation: organisation || null,
-    country,
-    cause_title: causeTitle,
-    cause_summary: causeSummary,
-    target_amount_usd: targetAmountUsd ? Math.round(targetAmountUsd) : null,
-    website_or_social: websiteOrSocial || null,
-    payout_notes: payoutNotes || null,
-    consent,
-  })
+  const proofLinks = draft.proofLinks
+    .split('\n')
+    .map((line) => line.trim().slice(0, 500))
+    .filter(Boolean)
+    .slice(0, 10)
 
-  if (error) {
-    return NextResponse.json({ error: 'Could not save your application. Please try again.' }, { status: 500 })
+  const amount = Number(draft.targetAmount)
+  const row = {
+    user_id: user.id,
+    status: mode === 'submit' ? 'submitted' : 'draft',
+    form_version: 'v2',
+    draft_data: draft,
+    organiser_type: draft.organiserType || null,
+    full_name: draft.fullName || null,
+    display_name: draft.fullName || null,
+    email: draft.email || null,
+    phone: draft.phone || null,
+    city: draft.city || null,
+    country: draft.country || null,
+    relationship_to_beneficiary: draft.relationship || null,
+    organisation:
+      draft.organiserType === 'organisation'
+        ? draft.payoutRecipientName || draft.fullName || null
+        : null,
+    category: draft.category || null,
+    cause_title: draft.causeTitle || null,
+    cause_summary: draft.causeSummary || null,
+    full_story: draft.fullStory || null,
+    budget_breakdown: draft.budgetBreakdown || null,
+    target_amount_usd:
+      draft.targetCurrency === 'USD' && Number.isFinite(amount) && amount >= 1
+        ? Math.round(amount)
+        : null,
+    target_currency: draft.targetCurrency,
+    deadline: toDate(draft.deadline),
+    urgency_notes: draft.urgencyNotes || null,
+    cause_location: draft.causeLocation || null,
+    proof_summary: draft.proofSummary || null,
+    proof_links: proofLinks,
+    website_or_social: proofLinks[0] || null,
+    beneficiary_consent_confirmed: draft.beneficiaryConsent,
+    image_rights_confirmed: draft.imageRightsConfirmed,
+    photo_consent_confirmed: draft.photoConsentConfirmed,
+    no_stock_images_confirmed: draft.noStockImagesConfirmed,
+    payout_recipient_name: draft.payoutRecipientName || null,
+    payout_owner_type: draft.payoutOwnerType || null,
+    payout_country: draft.payoutCountry || null,
+    payout_currency: draft.payoutCurrency,
+    payout_method_intent: draft.payoutMethodIntent || null,
+    payout_notes: draft.payoutNotes || null,
+    agreements_confirmed: draft.agreementsConfirmed,
+    consent: draft.agreementsConfirmed,
+    ...(mode === 'submit'
+      ? { submitted_at: new Date().toISOString(), status_changed_at: new Date().toISOString() }
+      : {}),
+  }
+
+  const { data: existing } = await supabase
+    .from('applications')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('status', 'draft')
+    .order('updated_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (existing?.id) {
+    const { error } = await supabase.from('applications').update(row).eq('id', existing.id)
+    if (error) {
+      return NextResponse.json({ error: 'Could not save your application. Please try again.' }, { status: 500 })
+    }
+  } else {
+    const { error } = await supabase.from('applications').insert(row)
+    if (error) {
+      return NextResponse.json({ error: 'Could not save your application. Please try again.' }, { status: 500 })
+    }
   }
 
   return NextResponse.json({ ok: true })

@@ -1,16 +1,25 @@
-import type { ApplicationStatus } from '@/lib/admin/metrics'
+import {
+  applicationStatuses,
+  statusLabels,
+  type ApplicationStatus,
+} from '@/lib/applications/status'
 
 type Props = {
   statuses: Record<ApplicationStatus, number>
   total: number
 }
 
-const rows: Array<{ status: ApplicationStatus; label: string; color: string }> = [
-  { status: 'new', label: 'New', color: 'bg-[#f0b24c]' },
-  { status: 'reviewing', label: 'Reviewing', color: 'bg-green' },
-  { status: 'approved', label: 'Approved', color: 'bg-green-deep' },
-  { status: 'declined', label: 'Declined', color: 'bg-danger' },
-]
+const colors: Record<ApplicationStatus, string> = {
+  new: 'bg-[#f0b24c]',
+  reviewing: 'bg-green',
+  draft: 'bg-sand',
+  submitted: 'bg-[#7c9cc4]',
+  needs_info: 'bg-[#d98b4a]',
+  approved: 'bg-green-deep',
+  declined: 'bg-danger',
+  published: 'bg-ink',
+  paused: 'bg-muted',
+}
 
 export function StatusBars({ statuses, total }: Props) {
   return (
@@ -20,13 +29,13 @@ export function StatusBars({ statuses, total }: Props) {
         {total === 0 ? 'No applications yet.' : 'Applications by current status.'}
       </p>
 
-      <div className="mt-6 space-y-5">
-        {rows.map(({ status, label, color }) => {
+      <div className="mt-6 space-y-4">
+        {applicationStatuses.map((status) => {
           const percent = total === 0 ? 0 : Math.round((statuses[status] / total) * 100)
           return (
             <div key={status}>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-sm font-medium text-ink">{label}</span>
+                <span className="text-sm font-medium text-ink">{statusLabels[status]}</span>
                 <span className="admin-num text-sm text-muted">
                   {statuses[status]} · {percent}%
                 </span>
@@ -34,10 +43,10 @@ export function StatusBars({ statuses, total }: Props) {
               <div
                 className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-sand"
                 role="img"
-                aria-label={`${label}: ${statuses[status]} of ${total}`}
+                aria-label={`${statusLabels[status]}: ${statuses[status]} of ${total}`}
               >
                 <div
-                  className={`h-full rounded-full ${color}`}
+                  className={`h-full rounded-full ${colors[status]}`}
                   style={{ width: `${percent}%` }}
                 />
               </div>

@@ -2,10 +2,11 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-
-export type ApplicationStatus = 'new' | 'reviewing' | 'approved' | 'declined'
-
-const statuses: ApplicationStatus[] = ['new', 'reviewing', 'approved', 'declined']
+import {
+  applicationStatuses,
+  statusLabels,
+  type ApplicationStatus,
+} from '@/lib/applications/status'
 
 type Props = {
   id: string
@@ -53,9 +54,9 @@ export function ApplicationStatusControl({ id, status }: Props) {
         onChange={(e) => setValue(e.target.value as ApplicationStatus)}
         disabled={saving}
       >
-        {statuses.map((item) => (
+        {applicationStatuses.map((item) => (
           <option key={item} value={item}>
-            {item}
+            {statusLabels[item]}
           </option>
         ))}
       </select>
