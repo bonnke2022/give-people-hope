@@ -17,7 +17,6 @@ const siteLinks = [
   { href: '/browse', label: 'Browse causes' },
   { href: '/#how', label: 'How it works' },
   { href: '/safety', label: 'Trust & safety' },
-  { href: '/apply', label: 'Start a fundraiser' },
 ]
 
 export function SiteMenu({ email, isAdmin }: Props) {
@@ -130,6 +129,15 @@ export function SiteMenu({ email, isAdmin }: Props) {
                     {link.label}
                   </Link>
                 ))}
+                {!isAdmin ? (
+                  <Link
+                    href={email ? '/account' : '/apply'}
+                    onClick={close}
+                    className="rounded-xl px-3 py-3 text-base font-medium text-ink transition hover:bg-green-soft/50 hover:text-green-deep"
+                  >
+                    {email ? 'My application' : 'Start a fundraiser'}
+                  </Link>
+                ) : null}
               </div>
 
               <div className="my-5 border-t border-rule" />

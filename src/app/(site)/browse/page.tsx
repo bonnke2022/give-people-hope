@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { ApplyCta } from '@/components/ApplyCta'
 import { BrowseList } from '@/components/BrowseList'
 import { DecorShell } from '@/components/decor/DecorShell'
 
@@ -25,9 +26,7 @@ export default function BrowsePage() {
             published. Every donation is collected and tracked here.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/apply" className="btn btn-primary">
-              Start a fundraiser
-            </Link>
+            <ApplyCta className="btn btn-primary" source="browse" />
             <Link href="/safety" className="btn btn-ghost">
               How we verify causes
             </Link>

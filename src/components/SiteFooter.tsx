@@ -30,8 +30,8 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/apply" className="text-paper/80 hover:text-white">
-                  Start a fundraiser
+                <Link href="/account" className="text-paper/80 hover:text-white">
+                  My account / apply
                 </Link>
               </li>
               <li>

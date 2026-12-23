@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CampaignCard } from '@/components/CampaignCard'
+import { ApplyCta } from '@/components/ApplyCta'
 import { DecorShell } from '@/components/decor/DecorShell'
 import { HomeAtmosphere } from '@/components/home/HomeAtmosphere'
 import { HomeBento } from '@/components/home/HomeBento'
@@ -78,9 +79,7 @@ export default function HomePage() {
               check it. We build the rest.
             </p>
           </div>
-          <Link href="/apply" className="btn btn-primary shrink-0">
-            Start a fundraiser
-          </Link>
+          <ApplyCta className="btn btn-primary shrink-0" source="home-organiser" />
         </div>
       </section>
     </>

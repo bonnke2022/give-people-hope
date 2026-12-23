@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import {
   applicationStatuses,
   statusLabels,
@@ -30,13 +31,19 @@ export function ApplicationStatusControl({ id, status }: Props) {
         body: JSON.stringify({ status: value }),
       })
       if (!res.ok) {
-        setMessage('Could not save.')
+        const msg = 'Could not save status.'
+        setMessage(msg)
+        toast.error(msg)
         return
       }
+      const label = statusLabels[value]
       setMessage('Saved.')
+      toast.success(`Status updated to "${label}".`)
       router.refresh()
     } catch {
-      setMessage('Network error.')
+      const msg = 'Network error.'
+      setMessage(msg)
+      toast.error(msg)
     } finally {
       setSaving(false)
     }

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { ArrowRightIcon } from '@/components/icons/UiIcons'
 import { FacebookIcon, GoogleIcon, XIcon } from './SocialIcons'
@@ -67,27 +68,36 @@ export function AuthForm({ mode, next, notice }: Props) {
           },
         })
         if (signupError) {
-          setError(friendlyError(signupError.message))
+          const msg = friendlyError(signupError.message)
+          setError(msg)
+          toast.error(msg)
           return
         }
         if (!data.session) {
           setSent(true)
+          toast.success('Check your email to confirm your account.')
           return
         }
+        toast.success('Account created.')
       } else {
         const { error: loginError } = await supabase.auth.signInWithPassword({
           email,
           password,
         })
         if (loginError) {
-          setError(friendlyError(loginError.message))
+          const msg = friendlyError(loginError.message)
+          setError(msg)
+          toast.error(msg)
           return
         }
+        toast.success('Signed in.')
       }
       router.push(destination)
       router.refresh()
     } catch {
-      setError('Network error. Please try again.')
+      const msg = 'Network error. Please try again.'
+      setError(msg)
+      toast.error(msg)
     } finally {
       setBusy(false)
     }
@@ -106,7 +116,9 @@ export function AuthForm({ mode, next, notice }: Props) {
       options: { redirectTo: callbackUrl() },
     })
     if (oauthError) {
-      setError(friendlyError(oauthError.message))
+      const msg = friendlyError(oauthError.message)
+      setError(msg)
+      toast.error(msg)
       setBusy(false)
     }
   }

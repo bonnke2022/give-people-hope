@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ApplyCta } from '@/components/ApplyCta'
 import { CampaignMedia, CreditLine } from '@/components/campaign/CampaignMedia'
 import { ShareRow } from './ShareRow'
 import { site } from '@/lib/site'
@@ -293,9 +294,9 @@ export function PartnerView({ campaign }: { campaign: PartnerCampaign }) {
                 causes. The organiser pays a setup fee and a monthly fee — never
                 a percentage of donations.
               </p>
-              <Link href="/apply" className="btn btn-primary mt-6">
-                Start a fundraiser
-              </Link>
+              <div className="mt-6">
+                <ApplyCta className="btn btn-primary" source="partner" />
+              </div>
             </section>
 
             <section aria-labelledby="faq-heading" className="mt-16">

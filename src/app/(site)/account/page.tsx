@@ -40,12 +40,12 @@ export default async function AccountPage({
       ? data.user.user_metadata.full_name
       : data.user.email
 
-  const { data: applications } = supabase
+  const { data: applications, error: applicationsError } = supabase
     ? await supabase
         .from('applications')
         .select('id,created_at,status,cause_title,cause_summary,target_amount_usd')
         .order('created_at', { ascending: false })
-    : { data: null }
+    : { data: null, error: null }
 
   return (
     <div className="wrap py-12 lg:py-16">
@@ -75,13 +75,26 @@ export default async function AccountPage({
           <p className="mt-2 text-sm text-muted">Applications you have sent are tracked here.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/apply" className="btn btn-primary">Start an application</Link>
+          {!isAdmin && (!applications || applications.length === 0) ? (
+            <Link href="/apply" className="btn btn-primary">Start an application</Link>
+          ) : !isAdmin && applications?.some((a) => a.status === 'draft') ? (
+            <Link href="/apply" className="btn btn-primary">Continue application</Link>
+          ) : null}
           <SignOutButton />
         </div>
       </div>
 
       <div className="mt-10 space-y-4">
-        {(!applications || applications.length === 0) && (
+        {applicationsError ? (
+          <div className="card border-danger/30 p-6">
+            <p className="font-display text-xl font-semibold text-ink">Could not load applications.</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Your session is signed in, but the database would not return your rows. This is usually a row-access policy issue. Refresh once; if it stays broken, the Supabase policy needs checking.
+            </p>
+          </div>
+        ) : null}
+
+        {!applicationsError && (!applications || applications.length === 0) && (
           <div className="card p-6">
             <p className="font-display text-xl font-semibold text-ink">No applications yet.</p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -90,14 +103,17 @@ export default async function AccountPage({
           </div>
         )}
 
-        {(applications as Application[] | null)?.map((application) => (
+        {(applications as Application[] | null)?.map((application) => {
+          const isApproved = ['approved', 'published', 'paused'].includes(application.status)
+          const isInReview = ['new', 'reviewing', 'submitted', 'needs_info'].includes(application.status)
+          return (
           <article key={application.id} className="card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted">
-                  {new Date(application.created_at).toLocaleString()} · {application.status}
+                  {new Date(application.created_at).toLocaleDateString()} · {application.status.replace('_', ' ')}
                 </p>
-                <h2 className="mt-1 text-lg font-semibold text-ink">{application.cause_title}</h2>
+                <h2 className="mt-1 text-lg font-semibold text-ink">{application.cause_title || 'Untitled application'}</h2>
               </div>
               {application.target_amount_usd ? (
                 <p className="text-sm font-medium text-ink">
@@ -105,12 +121,44 @@ export default async function AccountPage({
                 </p>
               ) : null}
             </div>
-            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">
-              {application.cause_summary}
-            </p>
+            {application.cause_summary ? (
+              <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">
+                {application.cause_summary}
+              </p>
+            ) : null}
+
+            <div className="mt-4 rounded-xl border border-rule bg-sand/50 px-4 py-3">
+              {isApproved ? (
+                <>
+                  <p className="text-sm font-semibold text-ink">Approved.</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">
+                    Your application passed review. The next step is setting up your fundraiser page and payout details with our team — we’ll guide this in the product (payout setup is not connected yet).
+                  </p>
+                </>
+              ) : isInReview ? (
+                <>
+                  <p className="text-sm font-semibold text-ink">In review.</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">
+                    A person reviews every application before anything is published. No action needed right now.
+                  </p>
+                </>
+              ) : application.status === 'declined' ? (
+                <>
+                  <p className="text-sm font-semibold text-ink">Not approved.</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">
+                    This application was not approved. If you believe something was missed, contact us and we’ll explain plainly.
+                  </p>
+                </>
+              ) : application.status === 'draft' ? (
+                <>
+                  <p className="text-sm font-semibold text-ink">Draft.</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">You can continue where you left off.</p>
+                  <Link href="/apply" className="mt-3 inline-flex text-sm font-semibold text-green hover:underline">Continue application →</Link>
+                </>
+              ) : null}
+            </div>
           </article>
-        ))}
-      </div>
+        )})}      </div>
     </div>
   )
 }

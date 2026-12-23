@@ -42,8 +42,8 @@ export type ApplicationDraft = {
   // 6. Review
   agreementsConfirmed: boolean
 
-  // Honeypot
-  company: string
+  // Honeypot (kept out of autofill-prone names like "company")
+  website: string
 }
 
 export const initialDraft: ApplicationDraft = {
@@ -78,7 +78,7 @@ export const initialDraft: ApplicationDraft = {
   payoutMethodIntent: '',
   payoutNotes: '',
   agreementsConfirmed: false,
-  company: '',
+  website: '',
 }
 
 export const stages = [

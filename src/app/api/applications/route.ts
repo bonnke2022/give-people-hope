@@ -28,7 +28,8 @@ function cleanDraft(body: Record<string, unknown>): ApplicationDraft {
   }
   draft.targetCurrency = draft.targetCurrency.toUpperCase().slice(0, 3) || 'USD'
   draft.payoutCurrency = draft.payoutCurrency.toUpperCase().slice(0, 3) || 'USD'
-  draft.company = text(body.company, 40)
+  // Honeypot (field name "website"); also accept legacy "company".
+  draft.website = text(body.website ?? body.company, 40)
   return draft
 }
 
@@ -79,13 +80,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
   }
 
-  // Honeypot: pretend success for bots that fill the hidden field.
-  if (text(body.company, 40)) {
-    return NextResponse.json({ ok: true })
-  }
-
   const mode: Mode = body.mode === 'submit' ? 'submit' : 'draft'
   const draft = cleanDraft(body)
+
+  // Honeypot: bots often fill hidden fields. For authenticated real users we ignore it
+  // (autofill/password managers can false-positive) so we never silently lose a real draft.
+  const honeypot = text(body.website ?? body.company, 40)
 
   if (mode === 'submit') {
     const invalid = validateAll(draft)
@@ -109,10 +109,15 @@ export async function POST(request: Request) {
     data: { user },
   } = await auth.auth.getUser()
   if (!user) {
+    if (honeypot) return NextResponse.json({ ok: true })
     return NextResponse.json(
       { error: mode === 'submit' ? 'Sign in to send an application.' : 'Sign in to save a draft.' },
       { status: 401 },
     )
+  }
+
+  if (honeypot) {
+    console.warn('[applications] honeypot filled for authenticated user; ignoring to avoid data loss')
   }
 
   const supabase = getSupabaseAdmin()
@@ -130,26 +135,28 @@ export async function POST(request: Request) {
     .slice(0, 10)
 
   const amount = Number(draft.targetAmount)
+  // Legacy v1 columns are NOT NULL in the original schema. Drafts may be partial,
+  // so store empty strings (not null) for those columns; draft_data holds the real state.
   const row = {
     user_id: user.id,
     status: mode === 'submit' ? 'submitted' : 'draft',
     form_version: 'v2',
     draft_data: draft,
     organiser_type: draft.organiserType || null,
-    full_name: draft.fullName || null,
+    full_name: draft.fullName || (mode === 'draft' ? '' : null),
     display_name: draft.fullName || null,
-    email: draft.email || null,
+    email: draft.email || user.email || (mode === 'draft' ? '' : null),
     phone: draft.phone || null,
     city: draft.city || null,
-    country: draft.country || null,
+    country: draft.country || (mode === 'draft' ? '' : null),
     relationship_to_beneficiary: draft.relationship || null,
     organisation:
       draft.organiserType === 'organisation'
         ? draft.payoutRecipientName || draft.fullName || null
         : null,
     category: draft.category || null,
-    cause_title: draft.causeTitle || null,
-    cause_summary: draft.causeSummary || null,
+    cause_title: draft.causeTitle || (mode === 'draft' ? '' : null),
+    cause_summary: draft.causeSummary || (mode === 'draft' ? '' : null),
     full_story: draft.fullStory || null,
     budget_breakdown: draft.budgetBreakdown || null,
     target_amount_usd:
@@ -192,11 +199,13 @@ export async function POST(request: Request) {
   if (existing?.id) {
     const { error } = await supabase.from('applications').update(row).eq('id', existing.id)
     if (error) {
+      console.error('[applications] update failed', { code: error.code, message: error.message, details: error.details })
       return NextResponse.json({ error: 'Could not save your application. Please try again.' }, { status: 500 })
     }
   } else {
     const { error } = await supabase.from('applications').insert(row)
     if (error) {
+      console.error('[applications] insert failed', { code: error.code, message: error.message, details: error.details })
       return NextResponse.json({ error: 'Could not save your application. Please try again.' }, { status: 500 })
     }
   }

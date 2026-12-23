@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { ApplyForm } from '@/components/apply/ApplyForm'
 import { DecorShell } from '@/components/decor/DecorShell'
 import { getSupabaseServer } from '@/lib/supabase/server'
+import { isAdminEmail } from '@/lib/supabase/env'
 
 export const metadata: Metadata = {
   title: 'Start a fundraiser',
@@ -49,6 +50,17 @@ export default async function ApplyPage() {
   const supabase = await getSupabaseServer()
   const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } }
   if (!data.user) redirect('/login?next=/apply')
+  if (isAdminEmail(data.user.email)) redirect('/admin')
+
+  // If an application already exists, don't show a second form.
+  const { data: existing } = supabase
+    ? await supabase
+        .from('applications')
+        .select('id,status,cause_title,created_at')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null }
 
   return (
     <DecorShell variant="apply">
@@ -95,7 +107,34 @@ export default async function ApplyPage() {
       <div className="wrap grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16 lg:py-16">
         <div>
           <div id="apply-form" className="scroll-mt-24">
-            <ApplyForm />
+            {existing ? (
+              <div className="card p-6 sm:p-8">
+                <p className="eyebrow">Application on file</p>
+                <h2 className="mt-3 font-display text-2xl font-semibold text-ink">
+                  You already have an application.
+                </h2>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+                  {existing.cause_title ? <>“{existing.cause_title}” is </> : 'Your application is '}
+                  currently <span className="font-semibold text-ink">{String(existing.status).replace('_', ' ')}</span>.
+                  {existing.status === 'draft'
+                    ? ' You can continue it from your account.'
+                    : ' We’ll review it by hand. You can track its status from your account.'}
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href="/account" className="btn btn-primary">
+                    {existing.status === 'draft' ? 'Continue application' : 'Track application'}
+                  </Link>
+                  <Link href="/browse" className="btn btn-ghost">
+                    Browse causes
+                  </Link>
+                </div>
+                <p className="mt-4 text-xs leading-relaxed text-muted">
+                  One application at a time for now. If you need to change details, reply to us and we’ll help.
+                </p>
+              </div>
+            ) : (
+              <ApplyForm />
+            )}
           </div>
           <section aria-labelledby="process-heading">
             <h2 id="process-heading" className="font-display text-3xl font-semibold text-ink">

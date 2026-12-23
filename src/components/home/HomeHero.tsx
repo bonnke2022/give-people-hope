@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Reveal } from '@/components/motion/Reveal'
+import { ApplyCta } from '@/components/ApplyCta'
 import { campaignHref, type Campaign } from '@/lib/campaigns'
 import { formatMoney, percentRaised } from '@/lib/money'
 import { Progress } from '@/components/Progress'
@@ -27,9 +28,7 @@ export function HomeHero({ campaign }: Props) {
               <Link href={campaignHref(campaign.slug)} className="btn btn-primary">
                 Give to a verified cause
               </Link>
-              <Link href="/apply" className="btn btn-ghost">
-                Start a fundraiser
-              </Link>
+              <ApplyCta className="btn btn-ghost" source="home-hero" />
             </div>
           </Reveal>
         </div>

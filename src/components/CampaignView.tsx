@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ApplyCta } from '@/components/ApplyCta'
 import { CampaignMedia } from '@/components/campaign/CampaignMedia'
 import { DonationCard } from './DonationCard'
 import { ShareRow } from './ShareRow'
@@ -288,9 +289,9 @@ export function CampaignView({ campaign }: { campaign: ManagedCampaign }) {
                   </li>
                 ))}
               </ol>
-              <Link href="/apply" className="btn btn-primary mt-6">
-                Start a fundraiser
-              </Link>
+              <div className="mt-6">
+                <ApplyCta className="btn btn-primary" source="campaign" />
+              </div>
             </section>
 
             <section aria-labelledby="faq-heading" className="mt-16">

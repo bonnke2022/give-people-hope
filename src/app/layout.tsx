@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Fraunces, Inter } from 'next/font/google'
+import { Toaster } from 'sonner'
 import { site } from '@/lib/site'
 import './globals.css'
 
@@ -50,6 +51,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         {children}
+        <Toaster richColors position="top-right" closeButton />
       </body>
     </html>
   )
